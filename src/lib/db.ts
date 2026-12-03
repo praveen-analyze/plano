@@ -1,0 +1,112 @@
+// MongoDB document shapes and converters to the plain, Mongo-agnostic
+// `Profile` / `Task` types the rest of the app (pages, components) uses.
+
+import { ObjectId, type Collection, type WithId } from "mongodb";
+import { getDb } from "@/lib/mongodb";
+import type { Priority, Profile, Role, Task, TaskStatus, Team, TeamSettings } from "@/lib/types";
+
+export interface ProfileDoc {
+  _id?: ObjectId;
+  employee_id: string;
+  employee_id_lower: string;
+  password_hash: string;
+  name: string;
+  team: Team;
+  role: Role;
+  job_title?: string;
+  can_assign_others?: boolean;
+  is_admin: boolean;
+  created_at: Date;
+}
+
+export interface TaskDoc {
+  _id?: ObjectId;
+  title: string;
+  team: Team;
+  assigned_to: ObjectId | null;
+  assigned_by: ObjectId | null;
+  is_self_assigned: boolean;
+  status: TaskStatus;
+  priority: Priority;
+  due_date: string | null;
+  estimated_minutes?: number | null;
+  completion_links?: string[];
+  completion_note?: string | null;
+  created_at: Date;
+  completed_at: Date | null;
+}
+
+export interface TeamSettingsDoc {
+  _id: Team;
+  tl_sees_self_assigned: boolean;
+  workers_can_assign_others: boolean;
+}
+
+const DEFAULT_TEAM_SETTINGS: Omit<TeamSettingsDoc, "_id"> = {
+  tl_sees_self_assigned: true,
+  workers_can_assign_others: false,
+};
+
+export async function profilesCollection(): Promise<Collection<ProfileDoc>> {
+  const db = await getDb();
+  return db.collection<ProfileDoc>("profiles");
+}
+
+export async function tasksCollection(): Promise<Collection<TaskDoc>> {
+  const db = await getDb();
+  return db.collection<TaskDoc>("tasks");
+}
+
+export async function teamSettingsCollection(): Promise<Collection<TeamSettingsDoc>> {
+  const db = await getDb();
+  return db.collection<TeamSettingsDoc>("team_settings");
+}
+
+export async function getTeamSettings(team: Team): Promise<TeamSettings> {
+  const collection = await teamSettingsCollection();
+  const doc = await collection.findOne({ _id: team });
+  return {
+    team,
+    tl_sees_self_assigned: doc?.tl_sees_self_assigned ?? DEFAULT_TEAM_SETTINGS.tl_sees_self_assigned,
+    workers_can_assign_others:
+      doc?.workers_can_assign_others ?? DEFAULT_TEAM_SETTINGS.workers_can_assign_others,
+  };
+}
+
+export function profileToJSON(doc: WithId<ProfileDoc>): Profile {
+  const defaultAssign = doc.role === "tl" || doc.role === "owner_manager";
+  return {
+    id: doc._id.toString(),
+    employee_id: doc.employee_id,
+    name: doc.name,
+    team: doc.team,
+    role: doc.role,
+    job_title: doc.job_title?.trim() ?? "",
+    can_assign_others: doc.can_assign_others ?? defaultAssign,
+    is_admin: doc.is_admin,
+  };
+}
+
+export function taskToJSON(doc: WithId<TaskDoc>): Task {
+  return {
+    id: doc._id.toString(),
+    title: doc.title,
+    team: doc.team,
+    assigned_to: doc.assigned_to ? doc.assigned_to.toString() : null,
+    assigned_by: doc.assigned_by ? doc.assigned_by.toString() : null,
+    is_self_assigned: doc.is_self_assigned,
+    status: doc.status,
+    priority: doc.priority,
+    due_date: doc.due_date,
+    estimated_minutes:
+      typeof doc.estimated_minutes === "number" && Number.isFinite(doc.estimated_minutes)
+        ? doc.estimated_minutes
+        : null,
+    completion_links: Array.isArray(doc.completion_links)
+      ? doc.completion_links.filter((l): l is string => typeof l === "string" && l.trim().length > 0)
+      : [],
+    completion_note: typeof doc.completion_note === "string" ? doc.completion_note : null,
+    created_at: doc.created_at.toISOString(),
+    completed_at: doc.completed_at ? doc.completed_at.toISOString() : null,
+  };
+}

@@ -1,0 +1,642 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T12:30:00Z",
+  "title": "Design System: Plano",
+  "extensions": {
+    "colorMeta": {
+      "ta-brand": {
+        "role": "primary",
+        "displayName": "Brand Indigo",
+        "canonical": "#465fff",
+        "tonalRamp": ["#16217a", "#2632b8", "#3641f5", "#465fff", "#687eff", "#9cb9ff", "#c2d6ff", "#ecf3ff"]
+      },
+      "ta-brand-hover": {
+        "role": "primary",
+        "displayName": "Deep Brand Indigo",
+        "canonical": "#3641f5",
+        "tonalRamp": ["#16217a", "#2632b8", "#3641f5", "#465fff", "#687eff", "#9cb9ff", "#c2d6ff", "#ecf3ff"]
+      },
+      "ta-brand-wash": {
+        "role": "primary",
+        "displayName": "Indigo Wash",
+        "canonical": "#ecf3ff",
+        "tonalRamp": ["#16217a", "#2632b8", "#3641f5", "#465fff", "#687eff", "#9cb9ff", "#c2d6ff", "#ecf3ff"]
+      },
+      "ta-brand-border": {
+        "role": "primary",
+        "displayName": "Indigo Border",
+        "canonical": "#c2d6ff",
+        "tonalRamp": ["#16217a", "#2632b8", "#3641f5", "#465fff", "#687eff", "#9cb9ff", "#c2d6ff", "#ecf3ff"]
+      },
+      "ta-dark-panel": {
+        "role": "primary",
+        "displayName": "Brand Slate Dark",
+        "canonical": "#1c2434",
+        "tonalRamp": ["#0b1120", "#1c2434", "#243045", "#34435e", "#4b5d7d", "#6d80a0", "#9db0cc", "#dce3ef"]
+      },
+      "ta-canvas": {
+        "role": "neutral",
+        "displayName": "Canvas Mist",
+        "canonical": "#f9fafb",
+        "tonalRamp": ["#101828", "#273142", "#404b5e", "#5e6a7e", "#838e9f", "#aab3c0", "#d4d9e0", "#f9fafb"]
+      },
+      "ta-surface": {
+        "role": "neutral",
+        "displayName": "Pure White",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#171f2e", "#2d3748", "#4a5568", "#6f7a8c", "#98a2b3", "#c0c7d1", "#e4e7ec", "#ffffff"]
+      },
+      "ta-surface-subtle": {
+        "role": "neutral",
+        "displayName": "Subtle Cool Gray",
+        "canonical": "#f2f4f7",
+        "tonalRamp": ["#1e293b", "#333d4b", "#4e5969", "#6e7a8a", "#929dad", "#b6bfc9", "#d6dce3", "#f2f4f7"]
+      },
+      "ta-surface-hover": {
+        "role": "neutral",
+        "displayName": "Hover Mist",
+        "canonical": "#f5f7fa",
+        "tonalRamp": ["#1f2b3e", "#344256", "#4f5e73", "#6e7c90", "#919eb0", "#b6c0ce", "#d8dee6", "#f5f7fa"]
+      },
+      "ta-input-bg": {
+        "role": "neutral",
+        "displayName": "Input Well Mist",
+        "canonical": "#f9fafb",
+        "tonalRamp": ["#111827", "#252f41", "#3e495d", "#5c687c", "#818c9e", "#a8b1bf", "#d2d7df", "#f9fafb"]
+      },
+      "ta-border": {
+        "role": "neutral",
+        "displayName": "Hairline Border Gray",
+        "canonical": "#e4e7ec",
+        "tonalRamp": ["#1a2029", "#313a46", "#4b5563", "#6a7584", "#8e98a6", "#b5bdc7", "#e4e7ec", "#f4f5f7"]
+      },
+      "ta-border-strong": {
+        "role": "neutral",
+        "displayName": "Control Border Gray",
+        "canonical": "#d0d5dd",
+        "tonalRamp": ["#181f29", "#2f3846", "#485465", "#687588", "#8d98a8", "#b1bac6", "#d0d5dd", "#eef0f3"]
+      },
+      "ta-ink": {
+        "role": "neutral",
+        "displayName": "Primary Slate Ink",
+        "canonical": "#101828",
+        "tonalRamp": ["#060911", "#101828", "#1d2939", "#344054", "#475467", "#667085", "#98a2b3", "#f8fafc"]
+      },
+      "ta-ink-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Slate Ink",
+        "canonical": "#344054",
+        "tonalRamp": ["#0b1019", "#1d2939", "#344054", "#475467", "#667085", "#8893a4", "#cbd5e1", "#eaeef3"]
+      },
+      "ta-ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Slate Ink",
+        "canonical": "#667085",
+        "tonalRamp": ["#141922", "#283140", "#424d5f", "#667085", "#94a3b8", "#aeb8c6", "#ccd2dc", "#eef1f5"]
+      },
+      "ta-todo": {
+        "role": "secondary",
+        "displayName": "Slate Neutral Status",
+        "canonical": "#667085",
+        "tonalRamp": ["#141922", "#283140", "#424d5f", "#667085", "#94a3b8", "#aeb8c6", "#ccd2dc", "#f2f4f7"]
+      },
+      "ta-todo-wash": {
+        "role": "secondary",
+        "displayName": "Neutral Status Wash",
+        "canonical": "#f2f4f7",
+        "tonalRamp": ["#141922", "#283140", "#424d5f", "#667085", "#94a3b8", "#aeb8c6", "#ccd2dc", "#f2f4f7"]
+      },
+      "ta-progress": {
+        "role": "secondary",
+        "displayName": "In-Progress Indigo",
+        "canonical": "#465fff",
+        "tonalRamp": ["#16217a", "#2632b8", "#3641f5", "#465fff", "#7589ff", "#9cb9ff", "#c2d6ff", "#ecf3ff"]
+      },
+      "ta-progress-wash": {
+        "role": "secondary",
+        "displayName": "In-Progress Wash",
+        "canonical": "#ecf3ff",
+        "tonalRamp": ["#16217a", "#2632b8", "#3641f5", "#465fff", "#7589ff", "#9cb9ff", "#c2d6ff", "#ecf3ff"]
+      },
+      "ta-blocked": {
+        "role": "secondary",
+        "displayName": "Signal Crimson",
+        "canonical": "#d92d20",
+        "tonalRamp": ["#4d0c07", "#7a160e", "#a82016", "#d92d20", "#f04438", "#f97066", "#fecdca", "#fef3f2"]
+      },
+      "ta-blocked-wash": {
+        "role": "secondary",
+        "displayName": "Crimson Wash",
+        "canonical": "#fef3f2",
+        "tonalRamp": ["#4d0c07", "#7a160e", "#a82016", "#d92d20", "#f04438", "#f97066", "#fecdca", "#fef3f2"]
+      },
+      "ta-blocked-border": {
+        "role": "secondary",
+        "displayName": "Crimson Border",
+        "canonical": "#fecdca",
+        "tonalRamp": ["#4d0c07", "#7a160e", "#a82016", "#d92d20", "#f04438", "#f97066", "#fecdca", "#fef3f2"]
+      },
+      "ta-done": {
+        "role": "secondary",
+        "displayName": "Emerald Success",
+        "canonical": "#039855",
+        "tonalRamp": ["#023820", "#025d34", "#037a45", "#039855", "#12b76a", "#32d583", "#abefc6", "#ecfdf3"]
+      },
+      "ta-done-wash": {
+        "role": "secondary",
+        "displayName": "Emerald Wash",
+        "canonical": "#ecfdf3",
+        "tonalRamp": ["#023820", "#025d34", "#037a45", "#039855", "#12b76a", "#32d583", "#abefc6", "#ecfdf3"]
+      },
+      "ta-done-border": {
+        "role": "secondary",
+        "displayName": "Emerald Border",
+        "canonical": "#abefc6",
+        "tonalRamp": ["#023820", "#025d34", "#037a45", "#039855", "#12b76a", "#32d583", "#abefc6", "#ecfdf3"]
+      },
+      "ta-warn": {
+        "role": "secondary",
+        "displayName": "Amber Warning",
+        "canonical": "#dc6803",
+        "tonalRamp": ["#4a2001", "#7a3602", "#ab4e02", "#dc6803", "#f79009", "#fdb022", "#fedf89", "#fffaeb"]
+      },
+      "ta-warn-wash": {
+        "role": "secondary",
+        "displayName": "Amber Wash",
+        "canonical": "#fffaeb",
+        "tonalRamp": ["#4a2001", "#7a3602", "#ab4e02", "#dc6803", "#f79009", "#fdb022", "#fedf89", "#fffaeb"]
+      },
+      "ta-warn-border": {
+        "role": "secondary",
+        "displayName": "Amber Border",
+        "canonical": "#fedf89",
+        "tonalRamp": ["#4a2001", "#7a3602", "#ab4e02", "#dc6803", "#f79009", "#fdb022", "#fedf89", "#fffaeb"]
+      },
+      "ta-chart-grid": {
+        "role": "neutral",
+        "displayName": "Chart Gridline",
+        "canonical": "#f2f4f7",
+        "tonalRamp": ["#18202c", "#243042", "#424f63", "#647287", "#8996aa", "#aeb8c7", "#d3dae3", "#f2f4f7"]
+      },
+      "ta-chart-track": {
+        "role": "neutral",
+        "displayName": "Radial Gauge Track",
+        "canonical": "#e4e7ec",
+        "tonalRamp": ["#19212e", "#263244", "#445166", "#647288", "#8996aa", "#aeb7c6", "#cdd4de", "#e4e7ec"]
+      },
+      "ta-node-owner-bg": {
+        "role": "neutral",
+        "displayName": "Owner Node Wash",
+        "canonical": "#f7f9ff",
+        "tonalRamp": ["#11192b", "#1b2538", "#2d3b59", "#4b5c82", "#7284ab", "#9fb0d4", "#cdd9f2", "#f7f9ff"]
+      },
+      "ta-node-tl-bg": {
+        "role": "primary",
+        "displayName": "Team Lead Node Wash",
+        "canonical": "#eef4ff",
+        "tonalRamp": ["#15206b", "#223199", "#3344cc", "#465fff", "#6e84ff", "#9bb0ff", "#c7d6ff", "#eef4ff"]
+      },
+      "dark-ta-canvas": {
+        "role": "neutral",
+        "displayName": "Dark Canvas Ground",
+        "canonical": "#101828",
+        "tonalRamp": ["#060911", "#101828", "#1d2939", "#344054", "#475467", "#667085", "#98a2b3", "#e4e7ec"]
+      },
+      "dark-ta-surface": {
+        "role": "neutral",
+        "displayName": "Dark Card Surface",
+        "canonical": "#171f2e",
+        "tonalRamp": ["#090d16", "#171f2e", "#222d42", "#34425c", "#4d5d7a", "#6f809e", "#99a8c2", "#dbe2ee"]
+      },
+      "dark-ta-surface-subtle": {
+        "role": "neutral",
+        "displayName": "Dark Subtle Well",
+        "canonical": "#1e293b",
+        "tonalRamp": ["#0c111b", "#1e293b", "#2b3950", "#3e4e69", "#596a85", "#7a8ba6", "#a2b0c6", "#dce3ee"]
+      },
+      "dark-ta-surface-hover": {
+        "role": "neutral",
+        "displayName": "Dark Row Hover",
+        "canonical": "#1f2b3e",
+        "tonalRamp": ["#0c121c", "#1f2b3e", "#2c3b54", "#40516c", "#5b6c87", "#7c8da8", "#a4b2c7", "#dde4ef"]
+      },
+      "dark-ta-input-bg": {
+        "role": "neutral",
+        "displayName": "Dark Input Well",
+        "canonical": "#111827",
+        "tonalRamp": ["#060910", "#111827", "#1e293b", "#334155", "#4c5c73", "#6d7e96", "#9aa8bc", "#d8e0ea"]
+      },
+      "dark-ta-border": {
+        "role": "neutral",
+        "displayName": "Dark Hairline Border",
+        "canonical": "#263244",
+        "tonalRamp": ["#0f1520", "#263244", "#35455c", "#4b5d77", "#687a94", "#8a9bb3", "#b2c0d2", "#dfe6ef"]
+      },
+      "dark-ta-border-strong": {
+        "role": "neutral",
+        "displayName": "Dark Control Border",
+        "canonical": "#334155",
+        "tonalRamp": ["#121824", "#222d3d", "#334155", "#4b5b73", "#687890", "#8b9ab0", "#b3bfcf", "#dfe5ed"]
+      },
+      "dark-ta-ink": {
+        "role": "neutral",
+        "displayName": "Dark Primary Ink",
+        "canonical": "#f8fafc",
+        "tonalRamp": ["#171f2e", "#2b3648", "#455268", "#65748b", "#8a98ad", "#b1bccb", "#d7dfe9", "#f8fafc"]
+      },
+      "dark-ta-ink-secondary": {
+        "role": "neutral",
+        "displayName": "Dark Secondary Ink",
+        "canonical": "#cbd5e1",
+        "tonalRamp": ["#131a26", "#253042", "#3d4b61", "#5a6980", "#7c8ba1", "#a2b0c3", "#cbd5e1", "#eef2f7"]
+      },
+      "dark-ta-ink-muted": {
+        "role": "neutral",
+        "displayName": "Dark Muted Ink",
+        "canonical": "#94a3b8",
+        "tonalRamp": ["#111722", "#202b3c", "#35445b", "#51617a", "#72829b", "#94a3b8", "#b9c4d4", "#e3e8ef"]
+      },
+      "dark-ta-brand": {
+        "role": "primary",
+        "displayName": "Dark Brand Indigo",
+        "canonical": "#5b72ff",
+        "tonalRamp": ["#16217a", "#2632b8", "#3641f5", "#465fff", "#5b72ff", "#8899ff", "#b8c3ff", "#e8ecff"]
+      },
+      "dark-ta-brand-hover": {
+        "role": "primary",
+        "displayName": "Dark Brand Hover",
+        "canonical": "#465fff",
+        "tonalRamp": ["#16217a", "#2632b8", "#3641f5", "#465fff", "#5b72ff", "#8899ff", "#b8c3ff", "#e8ecff"]
+      },
+      "dark-ta-brand-wash": {
+        "role": "primary",
+        "displayName": "Dark Indigo Wash",
+        "canonical": "rgba(70, 95, 255, 0.16)",
+        "tonalRamp": ["#16217a", "#2632b8", "#3641f5", "#465fff", "#5b72ff", "#8899ff", "#b8c3ff", "#e8ecff"]
+      },
+      "dark-ta-brand-border": {
+        "role": "primary",
+        "displayName": "Dark Indigo Border",
+        "canonical": "rgba(91, 114, 255, 0.35)",
+        "tonalRamp": ["#16217a", "#2632b8", "#3641f5", "#465fff", "#5b72ff", "#8899ff", "#b8c3ff", "#e8ecff"]
+      },
+      "dark-ta-dark-panel": {
+        "role": "primary",
+        "displayName": "Dark Showcase Panel",
+        "canonical": "#0b1120",
+        "tonalRamp": ["#050811", "#0b1120", "#162038", "#273554", "#3f5073", "#607294", "#8b9db9", "#cdd6e4"]
+      },
+      "dark-ta-todo": {
+        "role": "secondary",
+        "displayName": "Dark Neutral Status",
+        "canonical": "#94a3b8",
+        "tonalRamp": ["#111722", "#202b3c", "#35445b", "#51617a", "#72829b", "#94a3b8", "#b9c4d4", "#e3e8ef"]
+      },
+      "dark-ta-todo-wash": {
+        "role": "secondary",
+        "displayName": "Dark Neutral Status Wash",
+        "canonical": "rgba(148, 163, 184, 0.14)",
+        "tonalRamp": ["#111722", "#202b3c", "#35445b", "#51617a", "#72829b", "#94a3b8", "#b9c4d4", "#e3e8ef"]
+      },
+      "dark-ta-progress": {
+        "role": "secondary",
+        "displayName": "Dark In-Progress Indigo",
+        "canonical": "#7589ff",
+        "tonalRamp": ["#16217a", "#2632b8", "#465fff", "#5b72ff", "#7589ff", "#9aa9ff", "#c4ccff", "#eaedff"]
+      },
+      "dark-ta-progress-wash": {
+        "role": "secondary",
+        "displayName": "Dark In-Progress Wash",
+        "canonical": "rgba(70, 95, 255, 0.18)",
+        "tonalRamp": ["#16217a", "#2632b8", "#465fff", "#5b72ff", "#7589ff", "#9aa9ff", "#c4ccff", "#eaedff"]
+      },
+      "dark-ta-blocked": {
+        "role": "secondary",
+        "displayName": "Dark Signal Crimson",
+        "canonical": "#f97066",
+        "tonalRamp": ["#4d0c07", "#7a160e", "#a82016", "#d92d20", "#f04438", "#f97066", "#fecdca", "#fef3f2"]
+      },
+      "dark-ta-blocked-wash": {
+        "role": "secondary",
+        "displayName": "Dark Crimson Wash",
+        "canonical": "rgba(240, 68, 56, 0.16)",
+        "tonalRamp": ["#4d0c07", "#7a160e", "#a82016", "#d92d20", "#f04438", "#f97066", "#fecdca", "#fef3f2"]
+      },
+      "dark-ta-blocked-border": {
+        "role": "secondary",
+        "displayName": "Dark Crimson Border",
+        "canonical": "rgba(240, 68, 56, 0.36)",
+        "tonalRamp": ["#4d0c07", "#7a160e", "#a82016", "#d92d20", "#f04438", "#f97066", "#fecdca", "#fef3f2"]
+      },
+      "dark-ta-done": {
+        "role": "secondary",
+        "displayName": "Dark Emerald Success",
+        "canonical": "#32d583",
+        "tonalRamp": ["#023820", "#025d34", "#037a45", "#039855", "#12b76a", "#32d583", "#abefc6", "#ecfdf3"]
+      },
+      "dark-ta-done-wash": {
+        "role": "secondary",
+        "displayName": "Dark Emerald Wash",
+        "canonical": "rgba(18, 183, 106, 0.16)",
+        "tonalRamp": ["#023820", "#025d34", "#037a45", "#039855", "#12b76a", "#32d583", "#abefc6", "#ecfdf3"]
+      },
+      "dark-ta-done-border": {
+        "role": "secondary",
+        "displayName": "Dark Emerald Border",
+        "canonical": "rgba(18, 183, 106, 0.36)",
+        "tonalRamp": ["#023820", "#025d34", "#037a45", "#039855", "#12b76a", "#32d583", "#abefc6", "#ecfdf3"]
+      },
+      "dark-ta-warn": {
+        "role": "secondary",
+        "displayName": "Dark Amber Warning",
+        "canonical": "#fdb022",
+        "tonalRamp": ["#4a2001", "#7a3602", "#ab4e02", "#dc6803", "#f79009", "#fdb022", "#fedf89", "#fffaeb"]
+      },
+      "dark-ta-warn-wash": {
+        "role": "secondary",
+        "displayName": "Dark Amber Wash",
+        "canonical": "rgba(247, 144, 9, 0.16)",
+        "tonalRamp": ["#4a2001", "#7a3602", "#ab4e02", "#dc6803", "#f79009", "#fdb022", "#fedf89", "#fffaeb"]
+      },
+      "dark-ta-warn-border": {
+        "role": "secondary",
+        "displayName": "Dark Amber Border",
+        "canonical": "rgba(247, 144, 9, 0.36)",
+        "tonalRamp": ["#4a2001", "#7a3602", "#ab4e02", "#dc6803", "#f79009", "#fdb022", "#fedf89", "#fffaeb"]
+      },
+      "dark-ta-chart-grid": {
+        "role": "neutral",
+        "displayName": "Dark Chart Gridline",
+        "canonical": "#243042",
+        "tonalRamp": ["#0d131d", "#182130", "#243042", "#374761", "#526482", "#7486a3", "#9fb0c9", "#d6dfe9"]
+      },
+      "dark-ta-chart-track": {
+        "role": "neutral",
+        "displayName": "Dark Radial Gauge Track",
+        "canonical": "#263244",
+        "tonalRamp": ["#0e141f", "#1a2333", "#263244", "#394963", "#546684", "#7688a5", "#a1b1ca", "#d7e0ea"]
+      },
+      "dark-ta-node-owner-bg": {
+        "role": "neutral",
+        "displayName": "Dark Owner Node Surface",
+        "canonical": "#1b2538",
+        "tonalRamp": ["#090e18", "#1b2538", "#29364f", "#3d4e70", "#596c91", "#7c8fb3", "#a7b7d4", "#dce4f2"]
+      },
+      "dark-ta-node-tl-bg": {
+        "role": "primary",
+        "displayName": "Dark Team Lead Node Wash",
+        "canonical": "rgba(70, 95, 255, 0.12)",
+        "tonalRamp": ["#15206b", "#223199", "#3344cc", "#465fff", "#6e84ff", "#9bb0ff", "#c7d6ff", "#eef4ff"]
+      },
+      "chart-done": {
+        "role": "secondary",
+        "displayName": "Chart Emerald",
+        "canonical": "#12b76a",
+        "tonalRamp": ["#023820", "#025d34", "#037a45", "#039855", "#12b76a", "#47cd89", "#abefc6", "#ecfdf3"]
+      },
+      "chart-blocked": {
+        "role": "secondary",
+        "displayName": "Chart Crimson",
+        "canonical": "#f04438",
+        "tonalRamp": ["#4d0c07", "#7a160e", "#a82016", "#d92d20", "#f04438", "#f97066", "#fecdca", "#fef3f2"]
+      },
+      "chart-warn": {
+        "role": "secondary",
+        "displayName": "Chart Amber",
+        "canonical": "#f79009",
+        "tonalRamp": ["#4a2001", "#7a3602", "#ab4e02", "#dc6803", "#f79009", "#fdb022", "#fedf89", "#fffaeb"]
+      },
+      "chart-low": {
+        "role": "neutral",
+        "displayName": "Chart Muted Slate",
+        "canonical": "#98a2b3",
+        "tonalRamp": ["#1d242f", "#344054", "#4e5c72", "#6c798f", "#98a2b3", "#b6beca", "#d6dce4", "#f2f4f7"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "/login Sign In to Plano heading and dark showcase headline, plus bold KPI metric counts and radial completion percentage."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Sticky AppShell top-bar h1 titles (Plano · Project Board, Plano · Team Admin) and the Plano brand wordmark."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section and card headings including Analytics Filters, Workload by Teammate, Team Completion, Task Queue, Reporting Hierarchy, and Current Team."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Table cells, Kanban task titles, sidebar nav items, MemberNode names, primary button labels, and desktop .ta-input / .ta-select controls."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form field labels, table column headers, chart subtitles, filter chips, segmented view buttons, status group counts, .ta-select-sm controls, and compact action buttons."
+      },
+      "micro-label": {
+        "displayName": "Micro-label",
+        "purpose": "Kanban priority pills, Self tag, assignee job_title subtitles, ReportingHierarchy role/Admin pills, and xs/sm Avatar initials."
+      },
+      "mono": {
+        "displayName": "Mono Telemetry",
+        "purpose": "Employee IDs, estimated time pills, preset buttons, KPI effort sub-labels, date inputs, and due timestamps with tabular-nums alignment."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ta-shadow-xs",
+        "value": "0 1px 2px rgba(16, 24, 40, 0.04)",
+        "purpose": "Ambient card shadow on .ta-card (16px radius) and .ta-card-md (12px radius) in light mode; shifts to 0 1px 2px rgba(0, 0, 0, 0.28) in :root.dark."
+      },
+      {
+        "name": "ta-shadow-sm",
+        "value": "0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04)",
+        "purpose": "Hover popover shadow for Recharts tooltips in AnalyticsPanel; shifts to 0 2px 6px rgba(0, 0, 0, 0.35) in :root.dark."
+      },
+      {
+        "name": "input-focus-halo",
+        "value": "0 0 0 3px rgba(70, 95, 255, 0.16)",
+        "purpose": "Focus ring halo on .ta-input and .ta-select controls paired with var(--ta-brand) border and var(--ta-surface) fill."
+      },
+      {
+        "name": "control-micro",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "Subtle lift for ToggleSwitch thumb (shadow-sm), active segmented view button, and sidebar brand badge (shadow-xs)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "theme-fade",
+        "value": "0.2s ease",
+        "purpose": "Smooth background-color and color transition on body when ThemeToggle switches light and :root.dark modes."
+      },
+      {
+        "name": "row-arrive",
+        "value": "1.6s ease-out",
+        "purpose": "Briefly pulses newly created task rows or Kanban cards from var(--ta-brand-wash) back to transparent."
+      },
+      {
+        "name": "done-check",
+        "value": "0.25s cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Pop-in checkmark animation beside TaskStatusSelect when a task transitions to Done."
+      },
+      {
+        "name": "input-transition",
+        "value": "0.15s ease",
+        "purpose": "Border-color, background-color, and box-shadow focus transition on .ta-input and .ta-select."
+      },
+      {
+        "name": "toggle-slide",
+        "value": "200ms ease-in-out",
+        "purpose": "Track color and circular thumb translation timing on ToggleSwitch, plus ChevronDownIcon rotation in ReportingHierarchy."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Brand Indigo 12px-radius CTA trigger for creating tasks, adding team members, viewing hierarchy, and signing in.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-icon\" aria-hidden=\"true\"><path d=\"M10 4v12M4 10h12\" /></svg><span>New Task</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--ta-brand, #465fff); color: #ffffff; border: 1px solid transparent; border-radius: 12px; padding: 8px 16px; font-family: \"Outfit\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { background: var(--ta-brand-hover, #3641f5); } .ds-btn-primary:focus-visible { outline: 2px solid var(--ta-brand, #465fff); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; } .ds-icon { width: 16px; height: 16px; flex-shrink: 0; }"
+    },
+    {
+      "name": "Secondary & Danger Buttons",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Hairline-bordered 12px-radius secondary trigger for resetting filters or cancelling alongside the 8px inline crimson Confirm action.",
+      "html": "<div class=\"ds-btn-row\"><button type=\"button\" class=\"ds-btn-secondary\"><svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-icon-sm\" aria-hidden=\"true\"><path d=\"M4.5 9.5a5.5 5.5 0 1 1 1.6 3.9\" /><path d=\"M4.5 5.5v4h4\" /></svg><span>Reset filters</span></button><button type=\"button\" class=\"ds-btn-danger\">Confirm</button></div>",
+      "css": ".ds-btn-row { display: inline-flex; align-items: center; gap: 8px; } .ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--ta-surface, #ffffff); color: var(--ta-ink-secondary, #344054); border: 1px solid var(--ta-border, #e4e7ec); border-radius: 12px; padding: 6px 12px; font-family: \"Outfit\", ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 500; line-height: 16px; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-secondary:hover { background: var(--ta-surface-subtle, #f2f4f7); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--ta-brand, #465fff); outline-offset: 2px; } .ds-icon-sm { width: 14px; height: 14px; flex-shrink: 0; } .ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; background: var(--ta-blocked, #d92d20); color: #ffffff; border: 1px solid transparent; border-radius: 8px; padding: 4px 10px; font-family: \"Outfit\", ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 500; line-height: 16px; cursor: pointer; transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-danger:hover { opacity: 0.9; } .ds-btn-danger:focus-visible { outline: 2px solid var(--ta-brand, #465fff); outline-offset: 2px; } .ds-btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Input & Select System (.ta-input / .ta-select / .ta-select-sm)",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "12px-radius 40px .ta-input and custom-chevron .ta-select controls on var(--ta-input-bg) with 3px indigo focus halos, 10px .ta-select-sm table dropdown, and 6px quick-duration presets.",
+      "html": "<div class=\"ds-field\"><label for=\"ds-est-input\" class=\"ds-field-label\">Estimated time</label><div class=\"ds-est-row\"><input id=\"ds-est-input\" type=\"number\" value=\"2\" placeholder=\"e.g. 2\" class=\"ds-ta-input ds-input-mono\" /><select aria-label=\"Estimated time unit\" class=\"ds-ta-select ds-select-unit\"><option>hrs</option><option>min</option></select></div><div class=\"ds-presets\"><button type=\"button\" class=\"ds-preset\">15m</button><button type=\"button\" class=\"ds-preset\">30m</button><button type=\"button\" class=\"ds-preset\">1h</button><button type=\"button\" class=\"ds-preset ds-preset-active\">2h</button><button type=\"button\" class=\"ds-preset\">4h</button></div><div class=\"ds-sm-wrap\"><label for=\"ds-sm-status\" class=\"ds-field-label\">Inline table status (.ta-select-sm)</label><select id=\"ds-sm-status\" class=\"ds-ta-select ds-ta-select-sm\"><option>In progress</option><option>To do</option><option>Blocked</option><option>Done</option></select></div></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; max-width: 280px; font-family: \"Outfit\", ui-sans-serif, system-ui, sans-serif; } .ds-field-label { font-size: 12px; font-weight: 500; line-height: 16px; color: var(--ta-ink-secondary, #344054); } .ds-est-row { display: flex; gap: 8px; } .ds-ta-input { width: 100%; height: 40px; border-radius: 12px; border: 1px solid var(--ta-border-strong, #d0d5dd); background-color: var(--ta-input-bg, #f9fafb); color: var(--ta-ink, #101828); padding: 0 14px; font-size: 14px; transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease; } .ds-input-mono { font-family: \"JetBrains Mono\", ui-monospace, monospace; font-variant-numeric: tabular-nums; } .ds-ta-input::placeholder { color: var(--ta-ink-muted, #667085); } .ds-ta-input:hover:not(:disabled), .ds-ta-select:hover:not(:disabled) { border-color: var(--ta-ink-muted, #667085); } .ds-ta-input:focus, .ds-ta-select:focus { outline: none; background-color: var(--ta-surface, #ffffff); border-color: var(--ta-brand, #465fff); box-shadow: 0 0 0 3px rgba(70, 95, 255, 0.16); } .ds-ta-select { width: 100%; height: 40px; appearance: none; border-radius: 12px; border: 1px solid var(--ta-border-strong, #d0d5dd); background-color: var(--ta-input-bg, #f9fafb); color: var(--ta-ink, #101828); padding: 0 36px 0 14px; font-size: 14px; cursor: pointer; background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%23667085' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px 16px; transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease; } .ds-select-unit { width: 112px; flex-shrink: 0; } .ds-ta-select-sm { height: 34px; border-radius: 10px; padding: 0 30px 0 11px; font-size: 12px; background-position: right 9px center; } .ds-sm-wrap { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; } .ds-presets { display: flex; flex-wrap: wrap; gap: 4px; } .ds-preset { border-radius: 6px; padding: 2px 8px; font-family: \"JetBrains Mono\", ui-monospace, monospace; font-size: 11px; line-height: 16px; border: none; background: var(--ta-surface-subtle, #f2f4f7); color: var(--ta-ink-secondary, #344054); cursor: pointer; transition: background-color 150ms ease; } .ds-preset:hover { background: var(--ta-border, #e4e7ec); } .ds-preset-active { background: var(--ta-brand, #465fff); color: #ffffff; }"
+    },
+    {
+      "name": "Status Filter Chip Group",
+      "kind": "chip",
+      "refersTo": "chip-status-filter",
+      "description": "12px-radius dual-encoded status filter pills pairing StatusGlyph icons with indigo-wash active selection and tabular counts.",
+      "html": "<div class=\"ds-chip-group\" role=\"group\" aria-label=\"Filter by status\"><button type=\"button\" aria-pressed=\"true\" class=\"ds-chip ds-chip-active\"><span>All</span><span class=\"ds-chip-count\">12</span></button><button type=\"button\" aria-pressed=\"false\" class=\"ds-chip\"><svg viewBox=\"0 0 16 16\" fill=\"none\" class=\"ds-glyph ds-glyph-progress\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"5.5\" stroke=\"currentColor\" stroke-width=\"1.75\" /><path d=\"M8 2.5A5.5 5.5 0 0 1 13.5 8H8V2.5Z\" fill=\"currentColor\" /></svg><span>In progress</span><span class=\"ds-chip-count\">4</span></button><button type=\"button\" aria-pressed=\"false\" class=\"ds-chip\"><svg viewBox=\"0 0 16 16\" fill=\"none\" class=\"ds-glyph ds-glyph-blocked\" aria-hidden=\"true\"><path d=\"M8 2 14 8 8 14 2 8 8 2Z\" stroke=\"currentColor\" stroke-width=\"1.6\" fill=\"currentColor\" fill-opacity=\"0.14\" /><path d=\"M8 5.4v3.2\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><circle cx=\"8\" cy=\"10.8\" r=\"0.85\" fill=\"currentColor\" /></svg><span>Blocked</span><span class=\"ds-chip-count\">2</span></button></div>",
+      "css": ".ds-chip-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .ds-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--ta-canvas, #f9fafb); color: var(--ta-ink-secondary, #344054); border: none; border-radius: 12px; padding: 6px 12px; font-family: \"Outfit\", ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 500; line-height: 16px; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-chip:hover { background: var(--ta-surface-subtle, #f2f4f7); } .ds-chip:focus-visible { outline: 2px solid var(--ta-brand, #465fff); outline-offset: 2px; } .ds-chip-active { background: var(--ta-brand-wash, #ecf3ff); color: var(--ta-brand, #465fff); font-weight: 600; } .ds-chip-count { font-family: \"JetBrains Mono\", ui-monospace, monospace; font-variant-numeric: tabular-nums; opacity: 0.8; } .ds-glyph { width: 14px; height: 14px; flex-shrink: 0; } .ds-glyph-progress { color: var(--ta-progress, #465fff); } .ds-glyph-blocked { color: var(--ta-blocked, #d92d20); }"
+    },
+    {
+      "name": "Priority Pill Badges",
+      "kind": "chip",
+      "refersTo": "chip-status-filter",
+      "description": "Full-capsule 9999px priority indicators with calibrated semantic wash fills.",
+      "html": "<div class=\"ds-priority-row\"><span class=\"ds-priority ds-priority-low\">Low</span><span class=\"ds-priority ds-priority-medium\">Medium</span><span class=\"ds-priority ds-priority-high\">High</span><span class=\"ds-priority ds-priority-urgent\">Urgent</span></div>",
+      "css": ".ds-priority-row { display: flex; flex-wrap: wrap; gap: 8px; } .ds-priority { display: inline-block; border-radius: 9999px; padding: 2px 10px; font-family: \"Outfit\", ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; } .ds-priority-low { background: var(--ta-todo-wash, #f2f4f7); color: var(--ta-ink-secondary, #344054); } .ds-priority-medium { background: var(--ta-brand-wash, #ecf3ff); color: var(--ta-brand, #465fff); } .ds-priority-high { background: var(--ta-warn-wash, #fffaeb); color: var(--ta-warn, #dc6803); } .ds-priority-urgent { background: var(--ta-blocked-wash, #fef3f2); color: var(--ta-blocked, #d92d20); }"
+    },
+    {
+      "name": "TailAdmin KPI Metric Card",
+      "kind": "card",
+      "refersTo": "card-ta",
+      "description": "Clickable 16px-radius status KPI card featuring a 44px subtle icon well, bold tabular count, semantic share pill, and indigo active ring.",
+      "html": "<div class=\"ds-kpi-row\"><button type=\"button\" aria-pressed=\"true\" class=\"ds-kpi ds-kpi-active\"><div class=\"ds-kpi-well\"><svg viewBox=\"0 0 16 16\" fill=\"none\" class=\"ds-kpi-glyph ds-glyph-progress\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"5.5\" stroke=\"currentColor\" stroke-width=\"1.75\" /><path d=\"M8 2.5A5.5 5.5 0 0 1 13.5 8H8V2.5Z\" fill=\"currentColor\" /></svg></div><div class=\"ds-kpi-bottom\"><div><div class=\"ds-kpi-label\">In progress</div><div class=\"ds-kpi-val\">4</div></div><div class=\"ds-kpi-right\"><span class=\"ds-kpi-pill ds-pill-progress\">33%</span><span class=\"ds-kpi-hrs\">6.5h</span></div></div></button><button type=\"button\" aria-pressed=\"false\" class=\"ds-kpi\"><div class=\"ds-kpi-well\"><svg viewBox=\"0 0 16 16\" fill=\"none\" class=\"ds-kpi-glyph ds-glyph-done\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6\" fill=\"currentColor\" /><path d=\"m5.2 8.2 1.9 1.9 3.7-4\" stroke=\"#ffffff\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg></div><div class=\"ds-kpi-bottom\"><div><div class=\"ds-kpi-label\">Done</div><div class=\"ds-kpi-val\">7</div></div><div class=\"ds-kpi-right\"><span class=\"ds-kpi-pill ds-pill-done\">58%</span><span class=\"ds-kpi-hrs\">10.5h</span></div></div></button></div>",
+      "css": ".ds-kpi-row { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 16px; font-family: \"Outfit\", ui-sans-serif, system-ui, sans-serif; } .ds-kpi { background: var(--ta-surface, #ffffff); border: 1px solid var(--ta-border, #e4e7ec); border-radius: 16px; box-shadow: var(--ta-shadow-xs, 0 1px 2px rgba(16, 24, 40, 0.04)); padding: 20px; text-align: left; cursor: pointer; transition: border-color 150ms ease; } .ds-kpi:hover { border-color: var(--ta-border-strong, #d0d5dd); } .ds-kpi-active { border-color: var(--ta-brand, #465fff); box-shadow: 0 0 0 2px rgba(70, 95, 255, 0.15); } .ds-kpi:focus-visible { outline: 2px solid var(--ta-brand, #465fff); outline-offset: 2px; } .ds-kpi-well { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--ta-surface-subtle, #f2f4f7); } .ds-kpi-glyph { width: 20px; height: 20px; } .ds-glyph-progress { color: var(--ta-progress, #465fff); } .ds-glyph-done { color: var(--ta-done, #039855); } .ds-kpi-bottom { margin-top: 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; } .ds-kpi-label { font-size: 14px; color: var(--ta-ink-muted, #667085); } .ds-kpi-val { margin-top: 4px; font-size: 28px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ta-ink, #101828); } .ds-kpi-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; } .ds-kpi-pill { border-radius: 9999px; padding: 2px 10px; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; } .ds-pill-progress { background: var(--ta-progress-wash, #ecf3ff); color: var(--ta-progress, #465fff); } .ds-pill-done { background: var(--ta-done-wash, #ecfdf3); color: var(--ta-done, #039855); } .ds-kpi-hrs { font-family: \"JetBrains Mono\", ui-monospace, monospace; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--ta-ink-muted, #667085); }"
+    },
+    {
+      "name": "Plano Sidebar Navigation & Theme Toggle",
+      "kind": "nav",
+      "refersTo": "nav-sidebar",
+      "description": "Fixed 260px adaptive desktop sidebar for Plano (Project management tool) paired with the circular header ThemeToggle button.",
+      "html": "<div class=\"ds-shell-preview\"><aside class=\"ds-sidebar\"><div class=\"ds-sb-top\"><div class=\"ds-sb-brand\"><div class=\"ds-sb-mark\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-sb-svg\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2.5\" /><path d=\"M3 9h18\" /><path d=\"M9 9v12\" /><circle cx=\"15\" cy=\"15\" r=\"2.25\" /></svg></div><div><div class=\"ds-sb-title\">Plano</div><div class=\"ds-sb-sub\">Project management tool</div></div></div><nav class=\"ds-sb-nav\" aria-label=\"Workspace navigation\"><a href=\"#tasks\" aria-current=\"page\" class=\"ds-sb-link ds-sb-link-active\"><svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-sb-icon\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"3.5\" width=\"13\" height=\"13\" rx=\"2\" /><path d=\"m7 10 2 2 4-4\" /></svg><span>Tasks &amp; Analytics</span></a><a href=\"#admin\" class=\"ds-sb-link\"><svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-sb-icon\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"7\" r=\"2.5\" /><path d=\"M3.5 15.5a4.5 4.5 0 0 1 9 0\" /><path d=\"M13.5 5.2a2.3 2.3 0 0 1 0 3.6\" /><path d=\"M14.5 11.4a3.8 3.8 0 0 1 2.5 4.1\" /></svg><span>Team Admin</span></a></nav></div><div class=\"ds-sb-foot\"><div class=\"ds-sb-user\"><span class=\"ds-sb-avatar\" aria-hidden=\"true\">PS</span><div><div class=\"ds-sb-uname\">Priya Sharma</div><div class=\"ds-sb-urole\">Technical SEO · Team lead</div><div class=\"ds-sb-uid\">EMP002</div></div></div><button type=\"button\" class=\"ds-sb-logout\"><svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-sb-out-svg\" aria-hidden=\"true\"><path d=\"M8 4H5a1.5 1.5 0 0 0-1.5 1.5v9A1.5 1.5 0 0 0 5 16h3\" /><path d=\"M12.5 6.5 16.5 10l-4 3.5\" /><path d=\"M7.5 10h9\" /></svg><span>Sign out</span></button></div></aside><button type=\"button\" aria-label=\"Switch to dark mode\" title=\"Switch to dark mode\" class=\"ds-theme-toggle\"><svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-theme-svg\" aria-hidden=\"true\"><path d=\"M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.5 6.5 0 1 0 8.4 8.4Z\" /></svg></button></div>",
+      "css": ".ds-shell-preview { display: flex; align-items: flex-start; gap: 16px; } .ds-sidebar { display: flex; flex-direction: column; justify-content: space-between; width: 260px; min-height: 320px; background: var(--ta-surface, #ffffff); color: var(--ta-ink-secondary, #344054); border-right: 1px solid var(--ta-border, #e4e7ec); font-family: \"Outfit\", ui-sans-serif, system-ui, sans-serif; } .ds-sb-top { padding: 20px; display: flex; flex-direction: column; gap: 24px; } .ds-sb-brand { display: flex; align-items: center; gap: 12px; } .ds-sb-mark { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: var(--ta-brand, #465fff); color: #ffffff; box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); flex-shrink: 0; } .ds-sb-svg { width: 20px; height: 20px; } .ds-sb-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--ta-ink, #101828); } .ds-sb-sub { font-size: 12px; color: var(--ta-ink-muted, #667085); } .ds-sb-nav { display: flex; flex-direction: column; gap: 4px; } .ds-sb-link { display: flex; align-items: center; gap: 12px; border-radius: 8px; padding: 10px 12px; font-size: 14px; font-weight: 500; color: var(--ta-ink-secondary, #344054); text-decoration: none; transition: background-color 150ms ease, color 150ms ease; } .ds-sb-link:hover { background: var(--ta-canvas, #f9fafb); color: var(--ta-ink, #101828); } .ds-sb-link-active { background: var(--ta-brand-wash, #ecf3ff); color: var(--ta-brand, #465fff); font-weight: 600; } .ds-sb-link:focus-visible { outline: 2px solid var(--ta-brand, #465fff); outline-offset: 2px; } .ds-sb-icon { width: 18px; height: 18px; flex-shrink: 0; } .ds-sb-foot { padding: 16px; border-top: 1px solid var(--ta-border, #e4e7ec); display: flex; flex-direction: column; gap: 12px; } .ds-sb-user { display: flex; align-items: center; gap: 10px; border-radius: 12px; border: 1px solid var(--ta-border, #e4e7ec); background: var(--ta-canvas, #f9fafb); padding: 12px; } .ds-sb-avatar { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9999px; background: var(--ta-brand-wash, #ecf3ff); color: var(--ta-brand, #465fff); border: 1px solid var(--ta-brand-border, #c2d6ff); font-size: 12px; font-weight: 600; flex-shrink: 0; } .ds-sb-uname { font-size: 14px; font-weight: 600; color: var(--ta-ink, #101828); } .ds-sb-urole { font-size: 12px; color: var(--ta-ink-muted, #667085); } .ds-sb-uid { font-family: \"JetBrains Mono\", ui-monospace, monospace; font-size: 11px; color: var(--ta-ink-muted, #667085); } .ds-sb-logout { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border-radius: 8px; border: 1px solid var(--ta-border, #e4e7ec); background: var(--ta-surface, #ffffff); padding: 8px 12px; font-size: 12px; font-weight: 600; color: var(--ta-ink-secondary, #344054); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-sb-logout:hover { background: var(--ta-canvas, #f9fafb); color: var(--ta-ink, #101828); } .ds-sb-out-svg { width: 14px; height: 14px; } .ds-theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9999px; border: 1px solid var(--ta-border, #e4e7ec); background: var(--ta-surface, #ffffff); color: var(--ta-ink-secondary, #344054); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-theme-toggle:hover { background: var(--ta-surface-subtle, #f2f4f7); color: var(--ta-ink, #101828); } .ds-theme-svg { width: 16px; height: 16px; }"
+    },
+    {
+      "name": "Permission Toggle Switch",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Capsule toggle switch in TeamSettingsPanel controlling worker-to-worker assignment permissions.",
+      "html": "<div class=\"ds-switch-group\"><button type=\"button\" role=\"switch\" aria-checked=\"true\" aria-label=\"Enabled setting\" class=\"ds-switch ds-switch-on\"><span class=\"ds-switch-thumb\"></span></button><button type=\"button\" role=\"switch\" aria-checked=\"false\" aria-label=\"Disabled setting\" class=\"ds-switch ds-switch-off\"><span class=\"ds-switch-thumb\"></span></button></div>",
+      "css": ".ds-switch-group { display: flex; align-items: center; gap: 12px; } .ds-switch { position: relative; display: inline-flex; align-items: center; width: 44px; height: 24px; border: none; border-radius: 9999px; padding: 0; cursor: pointer; transition: background-color 200ms ease-in-out; } .ds-switch-on { background: var(--ta-brand, #465fff); } .ds-switch-off { background: var(--ta-border-strong, #d0d5dd); } .ds-switch-thumb { display: inline-block; width: 16px; height: 16px; border-radius: 9999px; background: #ffffff; box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); transition: transform 200ms ease-in-out; } .ds-switch-on .ds-switch-thumb { transform: translateX(24px); } .ds-switch-off .ds-switch-thumb { transform: translateX(4px); } .ds-switch:focus-visible { outline: 2px solid var(--ta-brand, #465fff); outline-offset: 2px; } .ds-switch:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Kanban Task Card & Column Well",
+      "kind": "custom",
+      "refersTo": "card-ta-md",
+      "description": "16px-radius Kanban column well housing 12px-radius task cards with pill priority, effort pill, specialty, overdue date, and locked .ta-select status selector.",
+      "html": "<div class=\"ds-kanban-col\"><div class=\"ds-kanban-head\"><div class=\"ds-kanban-title-row\"><svg viewBox=\"0 0 16 16\" fill=\"none\" class=\"ds-glyph-todo\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"5.5\" stroke=\"currentColor\" stroke-width=\"1.75\" /></svg><span class=\"ds-kanban-title\">To do</span></div><span class=\"ds-kanban-count\">3</span></div><article class=\"ds-kcard\"><div class=\"ds-kcard-top\"><span class=\"ds-prio-high\">High</span><div class=\"ds-kcard-meta\"><span class=\"ds-est-chip\"><svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-clock-xs\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"7\" /><path d=\"M10 6v4l2.5 1.8\" /></svg><span>2h</span></span><span class=\"ds-self-chip\">Self</span></div></div><p class=\"ds-kcard-title\">Audit canonical tags on /blog</p><div class=\"ds-kcard-foot\"><div class=\"ds-assignee\"><span class=\"ds-avatar-xs\" aria-hidden=\"true\">PS</span><div><div class=\"ds-assignee-name\">Priya Sharma</div><div class=\"ds-assignee-role\">Technical SEO</div></div></div><span class=\"ds-due ds-due-overdue\">14 Dec 2026</span></div><div class=\"ds-status-cell\"><select aria-label=\"Task status\" disabled class=\"ds-select\"><option>To do</option></select><svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-lock-icon\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"9\" width=\"11\" height=\"7.5\" rx=\"1.5\" /><path d=\"M7 9V6.5a3 3 0 0 1 6 0V9\" /></svg></div></article></div>",
+      "css": ".ds-kanban-col { max-width: 320px; border-radius: 16px; border: 1px solid var(--ta-border, #e4e7ec); background: var(--ta-surface-subtle, #f2f4f7); padding: 14px; display: flex; flex-direction: column; gap: 12px; font-family: \"Outfit\", ui-sans-serif, system-ui, sans-serif; } .ds-kanban-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; } .ds-kanban-title-row { display: flex; align-items: center; gap: 8px; } .ds-glyph-todo { width: 16px; height: 16px; color: var(--ta-todo, #667085); } .ds-kanban-title { font-size: 14px; font-weight: 600; color: var(--ta-ink, #101828); } .ds-kanban-count { border-radius: 9999px; background: var(--ta-surface, #ffffff); border: 1px solid var(--ta-border, #e4e7ec); padding: 2px 10px; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ta-ink-secondary, #344054); } .ds-kcard { background: var(--ta-surface, #ffffff); border: 1px solid var(--ta-border, #e4e7ec); border-radius: 12px; box-shadow: var(--ta-shadow-xs, 0 1px 2px rgba(16, 24, 40, 0.04)); padding: 16px; display: flex; flex-direction: column; gap: 12px; transition: border-color 150ms ease; } .ds-kcard:hover { border-color: var(--ta-border-strong, #d0d5dd); } .ds-kcard-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; } .ds-kcard-meta { display: flex; align-items: center; gap: 6px; } .ds-prio-high { display: inline-block; border-radius: 9999px; padding: 2px 10px; font-size: 11px; font-weight: 500; background: var(--ta-warn-wash, #fffaeb); color: var(--ta-warn, #dc6803); } .ds-est-chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 9999px; padding: 2px 8px; background: var(--ta-surface-subtle, #f2f4f7); font-family: \"JetBrains Mono\", ui-monospace, monospace; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--ta-ink-secondary, #344054); } .ds-clock-xs { width: 12px; height: 12px; } .ds-self-chip { border-radius: 9999px; background: var(--ta-surface-subtle, #f2f4f7); padding: 2px 8px; font-size: 11px; font-weight: 500; color: var(--ta-ink-secondary, #344054); } .ds-kcard-title { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.375; color: var(--ta-ink, #101828); } .ds-kcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--ta-border, #e4e7ec); font-size: 12px; } .ds-assignee { display: flex; align-items: center; gap: 8px; } .ds-avatar-xs { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 9999px; background: var(--ta-brand-wash, #ecf3ff); color: var(--ta-brand, #465fff); border: 1px solid var(--ta-brand-border, #c2d6ff); font-size: 11px; font-weight: 600; flex-shrink: 0; } .ds-assignee-name { font-weight: 500; color: var(--ta-ink, #101828); } .ds-assignee-role { font-size: 11px; color: var(--ta-ink-muted, #667085); } .ds-due { font-family: \"JetBrains Mono\", ui-monospace, monospace; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-due-overdue { color: var(--ta-blocked, #d92d20); font-weight: 600; } .ds-status-cell { display: flex; align-items: center; gap: 6px; } .ds-select { width: 100%; height: 36px; appearance: none; border: 1px solid var(--ta-border-strong, #d0d5dd); border-radius: 12px; padding: 0 36px 0 14px; font-size: 12px; background-color: var(--ta-surface-subtle, #f2f4f7); color: var(--ta-ink, #101828); opacity: 0.65; cursor: not-allowed; background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%23667085' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px 16px; } .ds-lock-icon { width: 14px; height: 14px; color: var(--ta-ink-muted, #667085); flex-shrink: 0; }"
+    },
+    {
+      "name": "Collapsible Reporting Hierarchy & Member Node",
+      "kind": "custom",
+      "refersTo": "card-ta",
+      "description": "Default-collapsed Reporting Hierarchy summary card with View Reporting Hierarchy toggle paired with an expanded Team Lead MemberNode preview.",
+      "html": "<div class=\"ds-hier-stack\"><div class=\"ds-hier-bar\"><div class=\"ds-hier-left\"><div class=\"ds-hier-well\"><svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-hier-svg\" aria-hidden=\"true\"><rect x=\"7.5\" y=\"3\" width=\"5\" height=\"3.5\" rx=\"1\" /><rect x=\"3\" y=\"13.5\" width=\"5\" height=\"3.5\" rx=\"1\" /><rect x=\"12\" y=\"13.5\" width=\"5\" height=\"3.5\" rx=\"1\" /><path d=\"M10 6.5V10M5.5 13.5V10h9v3.5\" /></svg></div><div><div class=\"ds-hier-title-row\"><span class=\"ds-hier-title\">Reporting Hierarchy</span><span class=\"ds-hier-count\">8 members</span></div><div class=\"ds-hier-sub\">View reporting tiers across Owner / Manager, Team Leads, and Specialists</div></div></div><button type=\"button\" aria-expanded=\"false\" class=\"ds-hier-btn\"><span>View Reporting Hierarchy</span><svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-hier-chev\" aria-hidden=\"true\"><path d=\"m6 8 4 4 4-4\" /></svg></button></div><div class=\"ds-org-node\"><span class=\"ds-org-avatar\" aria-hidden=\"true\">PS</span><div class=\"ds-org-body\"><div class=\"ds-org-top\"><span class=\"ds-org-name\">Priya Sharma</span><span class=\"ds-org-admin\"><svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-shield-icon\" aria-hidden=\"true\"><path d=\"M10 3.2 15.8 5.5v4.3c0 3.6-2.4 6.2-5.8 7.3-3.4-1.1-5.8-3.7-5.8-7.3V5.5L10 3.2Z\" /></svg><span>Admin</span></span></div><div class=\"ds-org-meta\"><span class=\"ds-org-role\">Technical SEO</span><span class=\"ds-org-id\">EMP002</span></div><div class=\"ds-org-access\">Access: Team lead</div></div></div></div>",
+      "css": ".ds-hier-stack { display: flex; flex-direction: column; gap: 12px; font-family: \"Outfit\", ui-sans-serif, system-ui, sans-serif; } .ds-hier-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: var(--ta-surface, #ffffff); border: 1px solid var(--ta-border, #e4e7ec); border-radius: 16px; box-shadow: var(--ta-shadow-xs, 0 1px 2px rgba(16, 24, 40, 0.04)); padding: 16px 20px; } .ds-hier-left { display: flex; align-items: center; gap: 12px; } .ds-hier-well { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--ta-brand-wash, #ecf3ff); color: var(--ta-brand, #465fff); flex-shrink: 0; } .ds-hier-svg { width: 20px; height: 20px; } .ds-hier-title-row { display: flex; align-items: center; gap: 8px; } .ds-hier-title { font-size: 16px; font-weight: 600; color: var(--ta-ink, #101828); } .ds-hier-count { border-radius: 9999px; background: var(--ta-surface-subtle, #f2f4f7); padding: 2px 10px; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ta-ink-secondary, #344054); } .ds-hier-sub { font-size: 12px; color: var(--ta-ink-muted, #667085); margin-top: 2px; } .ds-hier-btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; border: none; background: var(--ta-brand, #465fff); color: #ffffff; padding: 8px 16px; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 150ms ease; } .ds-hier-btn:hover { background: var(--ta-brand-hover, #3641f5); } .ds-hier-btn:focus-visible { outline: 2px solid var(--ta-brand, #465fff); outline-offset: 2px; } .ds-hier-chev { width: 16px; height: 16px; } .ds-org-node { display: flex; align-items: flex-start; gap: 12px; min-width: 220px; max-width: 290px; border-radius: 12px; border: 1px solid var(--ta-brand-border, #c2d6ff); background: var(--ta-node-tl-bg, #eef4ff); padding: 14px 16px; } .ds-org-avatar { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9999px; background: var(--ta-brand-wash, #ecf3ff); color: var(--ta-brand, #465fff); border: 1px solid var(--ta-brand-border, #c2d6ff); font-size: 12px; font-weight: 600; flex-shrink: 0; } .ds-org-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; } .ds-org-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-org-name { font-size: 14px; font-weight: 600; color: var(--ta-ink, #101828); } .ds-org-admin { display: inline-flex; align-items: center; gap: 2px; border-radius: 9999px; background: var(--ta-brand-wash, #ecf3ff); padding: 2px 8px; font-size: 11px; font-weight: 500; color: var(--ta-brand, #465fff); } .ds-shield-icon { width: 12px; height: 12px; flex-shrink: 0; } .ds-org-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .ds-org-role { border-radius: 9999px; background: var(--ta-brand, #465fff); color: #ffffff; padding: 2px 8px; font-size: 11px; font-weight: 500; } .ds-org-id { font-family: \"JetBrains Mono\", ui-monospace, monospace; font-size: 11px; color: var(--ta-ink-muted, #667085); } .ds-org-access { font-size: 11px; color: var(--ta-ink-muted, #667085); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Precision Adaptive Ledger",
+    "overview": "Plano is a project management tool built for internal teams across four governed roles (Worker, Team Lead, Owner / Manager, and Admin). Drawing from TailAdmin's structured workspace architecture and supporting both light and `:root.dark` themes via CSS custom properties, Plano pairs a `260px` `ta-surface` sidebar and sticky top bar with a `ta-canvas` operational ground, generously rounded `16px` cards framed by `1px` `ta-border` hairline strokes and subtle `--ta-shadow-xs` elevation, and focused Brand Indigo (`#465fff` light / `#5b72ff` dark) highlights reserved for primary CTAs, active navigation, and interactive progress.\n\nEvery structural choice prioritizes clear hierarchy, fast workload scanning, and immediate role clarity across desktop and mobile viewports. `Outfit` provides clean geometric legibility across display headings, KPI metrics, and dense tables, while `JetBrains Mono` locks Employee IDs, effort budgets, and due timestamps into fixed-width `tabular-nums` columns. Team Leads and Owner/Managers land on four clickable status KPI cards, a 12-column asymmetric analytics grid (stacked teammate workload, status donut, horizontal priority bars, semi-circular `Team Completion` radial gauge, and `Who Completed What` leaderboard), and a four-column Kanban board; Workers land directly on a grouped List queue and can switch between Kanban and List views at any time. On `/admin`, the `ReportingHierarchy` stays tucked inside a collapsible summary card by default so permission toggles, member creation, and the team roster remain immediately accessible.",
+    "keyCharacteristics": [
+      "**Dual-mode adaptive shell:** Light mode pairs `#ffffff` (`ta-surface`) rails and cards over `#f9fafb` (`ta-canvas`), while `:root.dark` (toggled by `ThemeToggle` and persisted under `\"plano-theme\"`) shifts seamlessly to `#171f2e` surfaces over `#101828` canvas; `/login` pairs a `ta-surface` sign-in column with a deep `ta-dark-panel` (`#1c2434` light / `#0b1120` dark) brand showcase.",
+      "**Unified `.ta-input` / `.ta-select` / `.ta-select-sm` control grammar:** All form inputs and custom-chevron selects share `12px`-radius (`10px` on `.ta-select-sm`) `ta-input-bg` wells with `ta-border-strong` strokes, rising to `ta-surface` with a `3px` indigo focus halo.",
+      "**Hairline-framed radius cards:** Primary panels (`.ta-card`, `16px` radius) and Kanban cards (`.ta-card-md`, `12px` radius) combine `1px` `ta-border` strokes with calibrated ambient `--ta-shadow-xs` shadows (`0 1px 2px rgba(16, 24, 40, 0.04)` light; `0 1px 2px rgba(0, 0, 0, 0.28)` dark).",
+      "**Dual-encoded status & pill taxonomy:** Task states pair distinct geometric SVG glyphs (`StatusGlyph`) with text labels and calibrated semantic hues, while counts, priorities, specialties, and permissions use crisp `9999px` pill badges (`rounded-full`).",
+      "**Tabular monospace telemetry & collapsible hierarchy:** Employee IDs, effort tags (`15m`, `2h`), completion counts, KPI effort totals, and overdue-aware due dates align with `JetBrains Mono` and `tabular-nums`, while `ReportingHierarchy` toggles between a compact summary bar and the full multi-tier org chart."
+    ],
+    "rules": [
+      {
+        "name": "The Brand Focus Rule",
+        "body": "Reserve `ta-brand` (`#465fff` light / `#5b72ff` dark) for primary calls to action, active navigation states, interactive progress indicators, and `In progress` status; keep surrounding chrome neutral `ta-surface` and `ta-canvas` so indigo signals actionability immediately.",
+        "section": "colors"
+      },
+      {
+        "name": "The Signal Scarcity Rule",
+        "body": "Use `ta-blocked` (`#d92d20` / `#f97066` / `#f04438`) and `ta-warn` (`#dc6803` / `#fdb022` / `#f79009`) exclusively for blocked tasks, overdue due dates, `Urgent`/`High` priority badges, validation alerts, and destructive delete confirmations.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dual-Mode Token Parity Rule",
+        "body": "Never hardcode light-mode white or slate hexes onto surfaces, inputs, or cards; bind every surface, border, and text role to `--ta-*` CSS variables so `:root` and `:root.dark` stay symmetric.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Telemetry Rule",
+        "body": "Apply `JetBrains Mono` (`font-mono`) and `tabular-nums` to Employee IDs, estimated durations, due dates, KPI counts, and completion ratios so numbers never shift horizontally on filter or status updates.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mobile Zoom Floor Rule",
+        "body": "Keep interactive `<input>` and `<select>` controls at `1rem` (`16px`) below `640px` (`text-base sm:text-sm` or `text-base sm:text-xs`) to prevent iOS Safari focus zoom, stepping down only at `sm:` and above.",
+        "section": "typography"
+      },
+      {
+        "name": "The Whisper-Shadow Rule",
+        "body": "Keep elevation subtle (`--ta-shadow-xs` on `.ta-card` and `.ta-card-md`, `--ta-shadow-sm` on chart tooltips); rely on `1px` `ta-border` strokes and `ta-canvas`/`ta-surface` contrast rather than heavy drop shadows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** frame primary `.ta-card` (`16px` radius) and `.ta-card-md` (`12px` radius) containers with `1px` `ta-border` strokes and `--ta-shadow-xs` over `ta-canvas`, keeping every color bound to `--ta-*` tokens so light and `:root.dark` modes stay in sync.",
+      "**Do** keep `ta-brand` (`#465fff` light / `#5b72ff` dark) focused on primary CTAs, active nav pills, active filters, interactive progress, and `In progress` states so neutral surfaces stay calm.",
+      "**Do** use `.ta-input`, `.ta-select`, and `.ta-select-sm` for text fields and dropdowns so `12px`/`10px` radii, `ta-input-bg` wells, custom SVG chevrons, and `3px` indigo focus halos remain uniform.",
+      "**Do** pair every status indicator with its geometric `StatusGlyph` and text label so state never relies on color alone.",
+      "**Do** use `JetBrains Mono` with `tabular-nums` on Employee IDs, numeric counts, estimated effort pills, completion ratios, and due dates.",
+      "**Do** keep interactive `<input>` and `<select>` controls at `16px` (`text-base sm:text-sm` or `text-base sm:text-xs`) below `640px` to prevent mobile auto-zoom."
+    ],
+    "donts": [
+      "**Don't** hardcode light-mode hexes (`#ffffff`, `#f9fafb`, `#101828`) on surfaces or text inside components; always reference `--ta-*` CSS variables so `ThemeToggle` switches cleanly between light and `:root.dark`.",
+      "**Don't** stack heavy drop shadows onto cards, nested tiles, table rows, filter chips, or standard buttons; preserve the hairline-first `--ta-shadow-xs` system.",
+      "**Don't** introduce dark sidebars or decorative gradients inside the authenticated `AppShell` (`ta-dark-panel` belongs strictly to the `/login` showcase panel).",
+      "**Don't** spend `ta-blocked` (`#d92d20` / `#f97066` / `#f04438`) or `ta-warn` (`#dc6803` / `#fdb022` / `#f79009`) on non-urgent badges, non-overdue dates, or routine navigation chrome.",
+      "**Don't** invent custom corner radii beyond the `4px` / `6px` / `8px` / `10px` / `12px` / `16px` / `9999px` scale."
+    ]
+  }
+}

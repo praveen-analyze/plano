@@ -1,0 +1,277 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --ta-canvas: #f9fafb;
+  --ta-surface: #ffffff;
+  --ta-surface-subtle: #f2f4f7;
+  --ta-surface-hover: #f5f7fa;
+  --ta-input-bg: #f9fafb;
+  --ta-border: #e4e7ec;
+  --ta-border-subtle: #f2f4f7;
+  --ta-border-strong: #d0d5dd;
+  --ta-ink: #101828;
+  --ta-logo-ink: #111827;
+  --ta-ink-secondary: #344054;
+  --ta-ink-muted: #667085;
+  --ta-brand: #465fff;
+  --ta-brand-hover: #3641f5;
+  --ta-brand-wash: #ecf3ff;
+  --ta-brand-border: #c2d6ff;
+  --ta-dark-panel: #1c2434;
+  --ta-todo: #667085;
+  --ta-todo-wash: #f2f4f7;
+  --ta-progress: #465fff;
+  --ta-progress-wash: #ecf3ff;
+  --ta-blocked: #d92d20;
+  --ta-blocked-wash: #fef3f2;
+  --ta-blocked-border: #fecdca;
+  --ta-done: #039855;
+  --ta-done-wash: #ecfdf3;
+  --ta-done-border: #abefc6;
+  --ta-warn: #dc6803;
+  --ta-warn-wash: #fffaeb;
+  --ta-warn-border: #fedf89;
+  --ta-chart-grid: #f2f4f7;
+  --ta-chart-track: #e4e7ec;
+  --ta-node-owner-bg: #f7f9ff;
+  --ta-node-tl-bg: #eef4ff;
+  --ta-shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --ta-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --ta-canvas: #101828;
+  --ta-surface: #171f2e;
+  --ta-surface-subtle: #1e293b;
+  --ta-surface-hover: #1f2b3e;
+  --ta-input-bg: #111827;
+  --ta-border: #263244;
+  --ta-border-subtle: #1f2b3d;
+  --ta-border-strong: #334155;
+  --ta-ink: #f8fafc;
+  --ta-logo-ink: #ffffff;
+  --ta-ink-secondary: #cbd5e1;
+  --ta-ink-muted: #94a3b8;
+  --ta-brand: #5b72ff;
+  --ta-brand-hover: #465fff;
+  --ta-brand-wash: rgba(70, 95, 255, 0.16);
+  --ta-brand-border: rgba(91, 114, 255, 0.35);
+  --ta-dark-panel: #0b1120;
+  --ta-todo: #94a3b8;
+  --ta-todo-wash: rgba(148, 163, 184, 0.14);
+  --ta-progress: #7589ff;
+  --ta-progress-wash: rgba(70, 95, 255, 0.18);
+  --ta-blocked: #f97066;
+  --ta-blocked-wash: rgba(240, 68, 56, 0.16);
+  --ta-blocked-border: rgba(240, 68, 56, 0.36);
+  --ta-done: #32d583;
+  --ta-done-wash: rgba(18, 183, 106, 0.16);
+  --ta-done-border: rgba(18, 183, 106, 0.36);
+  --ta-warn: #fdb022;
+  --ta-warn-wash: rgba(247, 144, 9, 0.16);
+  --ta-warn-border: rgba(247, 144, 9, 0.36);
+  --ta-chart-grid: #243042;
+  --ta-chart-track: #263244;
+  --ta-node-owner-bg: #1b2538;
+  --ta-node-tl-bg: rgba(70, 95, 255, 0.12);
+  --ta-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --ta-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+@theme inline {
+  --font-sans: var(--next-font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--next-font-mono), ui-monospace, monospace;
+}
+
+body {
+  background: var(--ta-canvas);
+  color: var(--ta-ink);
+  caret-color: var(--ta-brand);
+  accent-color: var(--ta-brand);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+::selection {
+  background-color: var(--ta-brand-wash);
+  color: var(--ta-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ta-brand);
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  .ta-card {
+    background-color: var(--ta-surface);
+    border: 1px solid var(--ta-border);
+    border-radius: 16px;
+    box-shadow: var(--ta-shadow-xs);
+  }
+
+  .ta-card-md {
+    background-color: var(--ta-surface);
+    border: 1px solid var(--ta-border);
+    border-radius: 12px;
+    box-shadow: var(--ta-shadow-xs);
+  }
+
+  .ta-input {
+    width: 100%;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid var(--ta-border-strong);
+    background-color: var(--ta-surface);
+    color: var(--ta-ink);
+    padding: 0 12px;
+    font-size: 14px;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .ta-input::placeholder {
+    color: var(--ta-ink-muted);
+  }
+
+  .ta-input:hover:not(:disabled) {
+    border-color: var(--ta-ink-muted);
+  }
+
+  .ta-input:focus {
+    outline: none;
+    background-color: var(--ta-surface);
+    border-color: var(--ta-brand);
+    box-shadow: 0 0 0 3px rgba(70, 95, 255, 0.16);
+  }
+
+  .ta-input:disabled {
+    opacity: 0.65;
+    background-color: var(--ta-surface-subtle);
+    cursor: not-allowed;
+  }
+
+  .ta-select {
+    width: 100%;
+    height: 40px;
+    appearance: none;
+    border-radius: 12px;
+    border: 1px solid var(--ta-border-strong);
+    background-color: var(--ta-input-bg);
+    color: var(--ta-ink);
+    padding: 0 36px 0 14px;
+    font-size: 14px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%23667085' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px 16px;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .ta-select-sm {
+    height: 34px;
+    border-radius: 10px;
+    padding: 0 30px 0 11px;
+    font-size: 12px;
+    background-position: right 9px center;
+  }
+
+  .ta-select:hover:not(:disabled) {
+    border-color: var(--ta-ink-muted);
+  }
+
+  .ta-select:focus {
+    outline: none;
+    background-color: var(--ta-surface);
+    border-color: var(--ta-brand);
+    box-shadow: 0 0 0 3px rgba(70, 95, 255, 0.16);
+  }
+
+  .ta-select:disabled {
+    opacity: 0.65;
+    background-color: var(--ta-surface-subtle);
+    cursor: not-allowed;
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ta-border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--ta-border-strong);
+  border-radius: 4px;
+}
+
+@keyframes row-arrive {
+  from {
+    background-color: var(--ta-brand-wash);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+.row-arrive {
+  animation: row-arrive 1.6s ease-out;
+}
+
+@keyframes done-check {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.done-check {
+  animation: done-check 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-arrive {
+    animation: none;
+    background-color: var(--ta-brand-wash);
+    transition: background-color 0.2s linear;
+  }
+
+  .done-check {
+    animation: none;
+  }
+}
