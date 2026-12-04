@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
   createGroup,
@@ -167,7 +166,7 @@ function GroupMembersModal({
               mode === "view" ? (
                 <div key={t.id} className="flex items-center gap-2.5 px-3 py-2 text-sm text-[var(--ta-ink)]">
                   <Avatar name={t.name} src={t.avatar_url} size="xs" />
-                  <span className="truncate">{t.name}</span>
+                  <span className="min-w-0 flex-1 truncate">{t.name}</span>
                 </div>
               ) : (
                 <label
@@ -181,7 +180,7 @@ function GroupMembersModal({
                     className="h-4 w-4 accent-[var(--ta-brand)]"
                   />
                   <Avatar name={t.name} src={t.avatar_url} size="xs" />
-                  <span className="truncate">{t.name}</span>
+                  <span className="min-w-0 flex-1 truncate">{t.name}</span>
                 </label>
               )
             )}
@@ -281,7 +280,7 @@ function NewDirectMessageModal({
               className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left text-sm text-[var(--ta-ink)] hover:bg-[var(--ta-surface-subtle)] disabled:opacity-60 cursor-pointer"
             >
               <Avatar name={t.name} src={t.avatar_url} size="xs" />
-              <span className="truncate">{t.name}</span>
+              <span className="min-w-0 flex-1 truncate">{t.name}</span>
               {pendingId === t.id && <span className="ml-auto text-xs text-[var(--ta-ink-muted)]">Opening...</span>}
             </button>
           ))}
@@ -310,7 +309,6 @@ export default function TeamChat({
   teammates: Profile[];
   initialConversations: ChatConversation[];
 }) {
-  const router = useRouter();
   const [conversations, setConversations] = useState(initialConversations);
   const [teamUnread, setTeamUnread] = useState(0);
   const [selectedId, setSelectedId] = useState<string>("team");
@@ -338,6 +336,10 @@ export default function TeamChat({
 
   const logRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLInputElement>(null);
+  const lastReadSignatureRef = useRef<{ id: string; lastMessageId: string | null }>({
+    id: "",
+    lastMessageId: null,
+  });
 
   const nameById = useMemo(() => new Map(teammates.map((t) => [t.id, t])), [teammates]);
   const mentionTargets = useMemo(() => teammates.map((t) => ({ id: t.id, name: t.name })), [teammates]);
@@ -371,8 +373,18 @@ export default function TeamChat({
       return;
     }
     setMessagesError("");
-    setMessages(result.messages ?? []);
-    markConversationRead(conversationId);
+    const msgs = result.messages ?? [];
+    setMessages(msgs);
+
+    // Only write a "read" mark when something actually changed for this
+    // conversation (first load, or a new last message) — not on every
+    // unchanged poll tick, to keep idle viewing cheap on the server.
+    const lastMessageId = msgs.length ? msgs[msgs.length - 1].id : null;
+    const sig = lastReadSignatureRef.current;
+    if (sig.id !== conversationId || sig.lastMessageId !== lastMessageId) {
+      lastReadSignatureRef.current = { id: conversationId, lastMessageId };
+      markConversationRead(conversationId);
+    }
   }
 
   useEffect(() => {
@@ -412,8 +424,9 @@ export default function TeamChat({
     setMentionToken(null);
     if (id === "team") setTeamUnread(0);
     else setConversations((prev) => prev.map((c) => (c.id === id ? { ...c, unread_count: 0 } : c)));
-    // Refresh the whole-route tree too, so the "Team Chat" nav badge drops immediately.
-    router.refresh();
+    // The nav badge in AppShell is a separate server component; it catches up on the
+    // existing ~60s notification-driven refresh cycle instead of forcing a full
+    // route re-render here on every click.
   }
 
   function handleComposerChange(value: string, caret: number) {
@@ -501,7 +514,7 @@ export default function TeamChat({
   const canDeleteGroup = canManageMembers;
 
   return (
-    <div className="ta-card overflow-hidden grid grid-cols-1 lg:grid-cols-[280px_1fr] h-[min(78vh,720px)] min-h-[460px]">
+    <div className="ta-card overflow-hidden grid grid-cols-1 lg:grid-cols-[280px_1fr] h-[min(70dvh,560px)] sm:h-[min(75dvh,640px)] lg:h-[min(78dvh,720px)] min-h-[420px]">
       {/* Conversation list */}
       <aside
         className={`border-[var(--ta-border)] lg:border-r flex flex-col min-h-0 ${
@@ -519,7 +532,7 @@ export default function TeamChat({
             }`}
           >
             <UsersNavIcon className="h-4 w-4 shrink-0" />
-            <span className="truncate">Whole Team</span>
+            <span className="min-w-0 flex-1 truncate">Whole Team</span>
             <UnreadBadge count={teamUnread} />
           </button>
 
@@ -531,7 +544,7 @@ export default function TeamChat({
               type="button"
               onClick={() => setShowGroupModal(true)}
               aria-label="New group"
-              className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[var(--ta-ink-muted)] hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--ta-ink-muted)] hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)] cursor-pointer"
             >
               <PlusIcon className="h-3.5 w-3.5" />
             </button>
@@ -550,7 +563,7 @@ export default function TeamChat({
                   : "text-[var(--ta-ink)] hover:bg-[var(--ta-surface-subtle)]"
               }`}
             >
-              <span className="truncate">{g.name}</span>
+              <span className="min-w-0 flex-1 truncate">{g.name}</span>
               <UnreadBadge count={g.unread_count} />
             </button>
           ))}
@@ -563,7 +576,7 @@ export default function TeamChat({
               type="button"
               onClick={() => setShowDMModal(true)}
               aria-label="New direct message"
-              className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[var(--ta-ink-muted)] hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--ta-ink-muted)] hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)] cursor-pointer"
             >
               <PlusIcon className="h-3.5 w-3.5" />
             </button>
@@ -585,7 +598,7 @@ export default function TeamChat({
                 }`}
               >
                 <Avatar name={dmPartnerName(dm)} src={partner?.avatar_url} size="xs" />
-                <span className="truncate">{dmPartnerName(dm)}</span>
+                <span className="min-w-0 flex-1 truncate">{dmPartnerName(dm)}</span>
                 <UnreadBadge count={dm.unread_count} />
               </button>
             );
@@ -603,7 +616,7 @@ export default function TeamChat({
           >
             Back
           </button>
-          <h3 className="text-sm font-semibold text-[var(--ta-ink)] truncate">
+          <h3 className="min-w-0 flex-1 text-sm font-semibold text-[var(--ta-ink)] truncate">
             {selectedId === "team"
               ? "Whole Team"
               : selectedConversation
@@ -613,13 +626,13 @@ export default function TeamChat({
                 : "Conversation"}
           </h3>
           {selectedConversation?.kind === "group" && (
-            <div className="ml-auto flex items-center gap-3">
+            <div className="shrink-0 flex items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() =>
                   canManageMembers ? setEditingGroupId(selectedConversation.id) : setViewingGroupId(selectedConversation.id)
                 }
-                className="text-[11px] font-medium text-[var(--ta-brand)] hover:underline cursor-pointer"
+                className="whitespace-nowrap text-[11px] font-medium text-[var(--ta-brand)] hover:underline cursor-pointer"
               >
                 Members
               </button>
@@ -627,9 +640,9 @@ export default function TeamChat({
                 <button
                   type="button"
                   onClick={() => handleDeleteGroup(selectedConversation.id)}
-                  className="text-[11px] font-medium text-[var(--ta-blocked)] hover:underline cursor-pointer"
+                  className="whitespace-nowrap text-[11px] font-medium text-[var(--ta-blocked)] hover:underline cursor-pointer"
                 >
-                  Delete group
+                  Delete
                 </button>
               )}
             </div>
@@ -674,7 +687,7 @@ export default function TeamChat({
                   <div className={`flex items-center gap-2 text-[11px] font-semibold mb-0.5 ${isMine && !m.deleted ? "text-white/80" : "text-[var(--ta-ink-muted)]"}`}>
                     <span>{isMine ? "You" : sender?.name ?? "Former or unavailable teammate"}</span>
                     {!m.deleted && !isEditing && isMine && (
-                      <span className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5">
+                      <span className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center gap-1.5">
                         {canEdit && (
                           <button
                             type="button"
@@ -768,7 +781,7 @@ export default function TeamChat({
                   className="w-full flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-[var(--ta-ink)] hover:bg-[var(--ta-surface-subtle)] cursor-pointer"
                 >
                   <Avatar name={t.name} src={t.avatar_url} size="xs" />
-                  <span className="truncate">{t.name}</span>
+                  <span className="min-w-0 flex-1 truncate">{t.name}</span>
                 </button>
               ))}
             </div>
@@ -797,8 +810,8 @@ export default function TeamChat({
                 }
               }}
               maxLength={MAX_MESSAGE_LENGTH}
-              placeholder="Type a message... use @Name to tag a teammate"
-              className="ta-input text-sm flex-1"
+              placeholder="Message... use @ to tag"
+              className="ta-input text-sm min-w-0 flex-1"
               disabled={isSending}
             />
             <button

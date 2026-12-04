@@ -162,7 +162,7 @@ export default function AppShell({
             </div>
 
             <div className="header-actions flex flex-wrap items-center gap-2.5">
-              <nav aria-label="Mobile navigation" className="flex lg:hidden items-center gap-1.5">
+              <nav aria-label="Mobile navigation" className="flex flex-wrap lg:hidden items-center gap-1.5">
                 {showDashboardLink && (
                   <Link
                     href="/dashboard"

@@ -21,24 +21,34 @@ export async function getUnreadCounts(me: Profile): Promise<UnreadCounts> {
 
   const targets: (ObjectId | "team")[] = ["team", ...myConvoDocs.map((d) => d._id)];
 
+  const byConversation: Record<string, number> = {};
+  for (const target of targets) byConversation[String(target)] = 0;
+
   const reads = await chatReadsCollection();
-  const readDocs = await reads.find({ user_id: myId, conversation_id: { $in: targets } }).toArray();
+  const messages = await chatMessagesCollection();
+
+  // One round trip for read marks, one for candidate messages — instead of a
+  // countDocuments per conversation — so this stays cheap however many
+  // conversations the viewer is in (this runs on every page load).
+  const [readDocs, candidates] = await Promise.all([
+    reads.find({ user_id: myId, conversation_id: { $in: targets } }).toArray(),
+    messages
+      .find(
+        { team: me.team, conversation_id: { $in: targets }, sender_id: { $ne: myId } },
+        { projection: { conversation_id: 1, created_at: 1 } }
+      )
+      .toArray(),
+  ]);
   const lastReadByTarget = new Map(readDocs.map((r) => [String(r.conversation_id), r.last_read_at]));
 
-  const messages = await chatMessagesCollection();
-  const byConversation: Record<string, number> = {};
   let total = 0;
-  for (const target of targets) {
-    const key = String(target);
+  for (const msg of candidates) {
+    const key = String(msg.conversation_id);
     const since = lastReadByTarget.get(key) ?? new Date(0);
-    const count = await messages.countDocuments({
-      team: me.team,
-      conversation_id: target,
-      sender_id: { $ne: myId },
-      created_at: { $gt: since },
-    });
-    byConversation[key] = count;
-    total += count;
+    if (msg.created_at > since) {
+      byConversation[key] = (byConversation[key] ?? 0) + 1;
+      total += 1;
+    }
   }
 
   return { total, byConversation };

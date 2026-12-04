@@ -454,7 +454,15 @@ test("getConversations reports unread counts per conversation and for the team c
       chatConversationToJSON: (doc, unread) => ({ id: doc._id.toString(), unread_count: unread }),
       chatReadsCollection: async () => ({ find: () => ({ toArray: async () => [] }) }),
       chatMessagesCollection: async () => ({
-        countDocuments: async filter => (filter.conversation_id === "team" ? 2 : 3),
+        find: () => ({
+          toArray: async () => [
+            { conversation_id: "team", created_at: new Date(1) },
+            { conversation_id: "team", created_at: new Date(2) },
+            { conversation_id: convoId, created_at: new Date(1) },
+            { conversation_id: convoId, created_at: new Date(2) },
+            { conversation_id: convoId, created_at: new Date(3) },
+          ],
+        }),
       }),
     },
   });

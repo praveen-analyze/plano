@@ -1,7 +1,7 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import {
   askReport,
@@ -182,9 +182,11 @@ export default function ReportChat() {
         >
           <header className="plano-ai-header">
             <span className="h-9 w-9 shrink-0 flex items-center justify-center">
-              <img
+              <Image
                 src="/plano-ai-character.png"
                 alt="Plano AI"
+                width={36}
+                height={36}
                 className="h-full w-full object-contain"
               />
             </span>
@@ -450,9 +452,11 @@ export default function ReportChat() {
             title="Plano AI"
             onClick={toggleOpen}
           >
-            <img
+            <Image
               src="/plano-ai-character.png"
               alt="Plano AI"
+              width={48}
+              height={48}
               className="h-full w-full object-contain"
             />
           </button>
