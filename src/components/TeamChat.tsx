@@ -321,18 +321,22 @@ function GroupOverflowMenu({
   onViewMembers: () => void;
   onDelete: () => void;
 }) {
-  const detailsRef = useRef<HTMLDetailsElement>(null);
+  // A plain button + conditional render, not <details>/<summary> — some mobile
+  // browsers (notably WebKit) don't reliably apply flex layout to a styled
+  // <summary>, which can render it with no visible icon.
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    if (!open) return;
     function dismiss(event: PointerEvent) {
-      if (detailsRef.current && !detailsRef.current.contains(event.target as Node)) {
-        detailsRef.current.open = false;
-      }
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) setOpen(false);
     }
     function escape(event: KeyboardEvent) {
-      if (event.key === "Escape" && detailsRef.current?.open) {
-        detailsRef.current.open = false;
-        detailsRef.current.querySelector("summary")?.focus();
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
       }
     }
     document.addEventListener("pointerdown", dismiss);
@@ -341,45 +345,50 @@ function GroupOverflowMenu({
       document.removeEventListener("pointerdown", dismiss);
       document.removeEventListener("keydown", escape);
     };
-  }, []);
-
-  function closeMenu() {
-    if (detailsRef.current) detailsRef.current.open = false;
-  }
+  }, [open]);
 
   return (
-    <details ref={detailsRef} className="relative shrink-0">
-      <summary
+    <div ref={containerRef} className="relative shrink-0">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-haspopup="true"
+        aria-expanded={open}
         aria-label="Group options"
-        className="chat-menu-trigger list-none inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--ta-ink-muted)] hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)] cursor-pointer"
+        onClick={() => setOpen((v) => !v)}
+        className={`inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--ta-ink-muted)] hover:text-[var(--ta-ink)] cursor-pointer ${
+          open ? "bg-[var(--ta-surface-subtle)]" : ""
+        }`}
       >
         <MoreVerticalIcon className="h-4 w-4" />
-      </summary>
-      <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl border border-[var(--ta-border)] bg-[var(--ta-surface)] p-1.5 shadow-[0_12px_32px_-8px_rgba(16,24,40,0.2)] z-10">
-        <button
-          type="button"
-          onClick={() => {
-            closeMenu();
-            onViewMembers();
-          }}
-          className="w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-[var(--ta-ink)] hover:bg-[var(--ta-surface-subtle)] cursor-pointer"
-        >
-          {canManageMembers ? "Manage members" : "View members"}
-        </button>
-        {canDelete && (
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl border border-[var(--ta-border)] bg-[var(--ta-surface)] p-1.5 shadow-[0_12px_32px_-8px_rgba(16,24,40,0.2)] z-10">
           <button
             type="button"
             onClick={() => {
-              closeMenu();
-              onDelete();
+              setOpen(false);
+              onViewMembers();
             }}
-            className="w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-[var(--ta-blocked)] hover:bg-[var(--ta-surface-subtle)] cursor-pointer"
+            className="w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-[var(--ta-ink)] hover:bg-[var(--ta-surface-subtle)] cursor-pointer"
           >
-            Delete group
+            {canManageMembers ? "Manage members" : "View members"}
           </button>
-        )}
-      </div>
-    </details>
+          {canDelete && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onDelete();
+              }}
+              className="w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-[var(--ta-blocked)] hover:bg-[var(--ta-surface-subtle)] cursor-pointer"
+            >
+              Delete group
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
