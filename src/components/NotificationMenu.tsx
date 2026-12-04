@@ -5,10 +5,7 @@ import AssignmentNotifications from "@/components/AssignmentNotifications";
 
 export default async function NotificationMenu({ me }: { me: Profile }) {
   if (me.role === "admin") return null;
-  const profiles = await profilesCollection();
-  const profile = await profiles.findOne({ _id: new ObjectId(me.id) });
   const through = new Date();
-  const seen = profile?.notifications_seen_at ?? new Date(0);
   const filter: Filter<TaskDoc> = {
     team: me.team,
     is_self_assigned: false,
@@ -19,12 +16,14 @@ export default async function NotificationMenu({ me }: { me: Profile }) {
     assigned_to: new ObjectId(me.id),
   };
   // Self assignments never generate notifications, including hidden self tasks.
-  const tasks = await tasksCollection();
-  const [docs, unread, people] = await Promise.all([
+  const [profiles, tasks] = await Promise.all([profilesCollection(), tasksCollection()]);
+  const [profile, docs, people] = await Promise.all([
+    profiles.findOne({ _id: new ObjectId(me.id) }),
     tasks.find(filter).sort({ created_at: -1 }).limit(50).toArray(),
-    tasks.countDocuments({ ...filter, created_at: { $gt: seen, $lte: through } }),
     profiles.find({ team: me.team }, { projection: { name: 1 } }).toArray(),
   ]);
+  const seen = profile?.notifications_seen_at ?? new Date(0);
+  const unread = await tasks.countDocuments({ ...filter, created_at: { $gt: seen, $lte: through } });
   const names = new Map(people.map((p) => [p._id.toString(), p.name]));
   const items = docs.map((t) => ({
     id: t._id.toString(),

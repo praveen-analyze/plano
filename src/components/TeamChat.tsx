@@ -17,7 +17,15 @@ import {
 import type { ChatConversation, ChatMessage, Profile } from "@/lib/types";
 import { splitMentionSegments } from "@/lib/mentions";
 import Avatar from "@/components/Avatar";
-import { CloseIcon, EditIcon, PlusIcon, SendIcon, TrashIcon, UsersNavIcon } from "@/components/Icons";
+import {
+  CloseIcon,
+  EditIcon,
+  MoreVerticalIcon,
+  PlusIcon,
+  SendIcon,
+  TrashIcon,
+  UsersNavIcon,
+} from "@/components/Icons";
 
 const CONVERSATIONS_POLL_MS = 20000;
 const MESSAGES_POLL_MS = 4000;
@@ -297,6 +305,81 @@ function NewDirectMessageModal({
       </div>
     </div>,
     document.body
+  );
+}
+
+// A WhatsApp-style "⋮" overflow menu: closed by default, so Members/Delete
+// aren't permanently sitting in the header — tap to reveal them.
+function GroupOverflowMenu({
+  canManageMembers,
+  canDelete,
+  onViewMembers,
+  onDelete,
+}: {
+  canManageMembers: boolean;
+  canDelete: boolean;
+  onViewMembers: () => void;
+  onDelete: () => void;
+}) {
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    function dismiss(event: PointerEvent) {
+      if (detailsRef.current && !detailsRef.current.contains(event.target as Node)) {
+        detailsRef.current.open = false;
+      }
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape" && detailsRef.current?.open) {
+        detailsRef.current.open = false;
+        detailsRef.current.querySelector("summary")?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
+
+  function closeMenu() {
+    if (detailsRef.current) detailsRef.current.open = false;
+  }
+
+  return (
+    <details ref={detailsRef} className="relative shrink-0">
+      <summary
+        aria-label="Group options"
+        className="chat-menu-trigger list-none inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--ta-ink-muted)] hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)] cursor-pointer"
+      >
+        <MoreVerticalIcon className="h-4 w-4" />
+      </summary>
+      <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl border border-[var(--ta-border)] bg-[var(--ta-surface)] p-1.5 shadow-[0_12px_32px_-8px_rgba(16,24,40,0.2)] z-10">
+        <button
+          type="button"
+          onClick={() => {
+            closeMenu();
+            onViewMembers();
+          }}
+          className="w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-[var(--ta-ink)] hover:bg-[var(--ta-surface-subtle)] cursor-pointer"
+        >
+          {canManageMembers ? "Manage members" : "View members"}
+        </button>
+        {canDelete && (
+          <button
+            type="button"
+            onClick={() => {
+              closeMenu();
+              onDelete();
+            }}
+            className="w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-[var(--ta-blocked)] hover:bg-[var(--ta-surface-subtle)] cursor-pointer"
+          >
+            Delete group
+          </button>
+        )}
+      </div>
+    </details>
   );
 }
 
@@ -626,26 +709,14 @@ export default function TeamChat({
                 : "Conversation"}
           </h3>
           {selectedConversation?.kind === "group" && (
-            <div className="shrink-0 flex items-center gap-2.5 sm:gap-3">
-              <button
-                type="button"
-                onClick={() =>
-                  canManageMembers ? setEditingGroupId(selectedConversation.id) : setViewingGroupId(selectedConversation.id)
-                }
-                className="whitespace-nowrap text-[11px] font-medium text-[var(--ta-brand)] hover:underline cursor-pointer"
-              >
-                Members
-              </button>
-              {canDeleteGroup && (
-                <button
-                  type="button"
-                  onClick={() => handleDeleteGroup(selectedConversation.id)}
-                  className="whitespace-nowrap text-[11px] font-medium text-[var(--ta-blocked)] hover:underline cursor-pointer"
-                >
-                  Delete
-                </button>
-              )}
-            </div>
+            <GroupOverflowMenu
+              canManageMembers={canManageMembers}
+              canDelete={canDeleteGroup}
+              onViewMembers={() =>
+                canManageMembers ? setEditingGroupId(selectedConversation.id) : setViewingGroupId(selectedConversation.id)
+              }
+              onDelete={() => handleDeleteGroup(selectedConversation.id)}
+            />
           )}
         </header>
         {groupActionError && (

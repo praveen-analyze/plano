@@ -324,6 +324,7 @@ p {
 .task-delete { flex-shrink: 0; transition: color 150ms, background-color 150ms; }
 .notification-trigger:hover, .notification-menu[open] .notification-trigger { background: var(--ta-surface-subtle); }
 .notification-trigger::-webkit-details-marker, .report-summary::-webkit-details-marker { display: none; }
+.chat-menu-trigger::-webkit-details-marker { display: none; }
 .notification-panel { box-shadow: var(--ta-shadow-lg); overflow-wrap: anywhere; }
 .skip-link { position: fixed; top: -5rem; left: 1rem; z-index: 100; border-radius: .5rem; padding: .75rem 1rem; background: var(--ta-brand); color: white; }
 .skip-link:focus { top: 1rem; }

@@ -35,7 +35,7 @@ function MemberNode({
       <Avatar name={person.name} src={person.avatar_url} size="md" />
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-semibold text-[var(--ta-ink)] truncate">
+          <span className="min-w-0 flex-1 text-sm font-semibold text-[var(--ta-ink)] truncate">
             {person.name}
           </span>
           {person.is_admin && (

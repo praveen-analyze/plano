@@ -11,11 +11,13 @@ export default async function ChatPage() {
   if (!me) redirect("/login");
   if (me.role === "admin") redirect("/admin");
 
-  const profiles = await profilesCollection();
-  const teammateDocs = await profiles.find({ team: me.team, role: { $ne: "admin" } }).sort({ name: 1 }).toArray();
+  const [teammateDocs, { conversations }] = await Promise.all([
+    profilesCollection().then((profiles) =>
+      profiles.find({ team: me.team, role: { $ne: "admin" } }).sort({ name: 1 }).toArray()
+    ),
+    getConversations(),
+  ]);
   const teammates: Profile[] = teammateDocs.map(profileToJSON);
-
-  const { conversations } = await getConversations();
 
   return (
     <AppShell
