@@ -6,7 +6,7 @@ import { AlertIcon, CheckIcon, CloseIcon, PlusIcon } from "@/components/Icons";
 import SelectMenu, { type SelectOption } from "@/components/SelectMenu";
 
 const ROLE_SELECT_OPTIONS: SelectOption[] = [
-  { value: "worker", label: "Worker", hint: "Standard team member" },
+  { value: "worker", label: "Employee", hint: "Standard team member" },
   { value: "tl", label: "Team lead", hint: "Can assign & oversee team" },
   { value: "owner_manager", label: "Owner / Manager", hint: "Full oversight & analytics" },
   { value: "admin", label: "Admin", hint: "Manages team accounts" },
@@ -256,7 +256,7 @@ export default function AdminForm() {
                       Can assign tasks to teammates
                     </div>
                     <div className="text-[11px] text-[var(--ta-ink-muted)] font-normal">
-                      Allows this worker to assign new tasks to other people instead of self-only
+                      Allows this employee to assign new tasks to other people instead of self-only
                     </div>
                   </div>
                 </label>

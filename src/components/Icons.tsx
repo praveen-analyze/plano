@@ -291,6 +291,42 @@ export function UsersNavIcon({ className = "h-4 w-4", ...props }: IconProps) {
   );
 }
 
+export function ChatNavIcon({ className = "h-4 w-4", ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M3 10.3c0-3.8 3.1-6.8 7-6.8s7 3 7 6.8-3.1 6.8-7 6.8c-.9 0-1.8-.15-2.6-.45L4 18l.9-3.3A6.6 6.6 0 0 1 3 10.3Z" />
+    </svg>
+  );
+}
+
+export function SendIcon({ className = "h-4 w-4", ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M17 3 3 9.2l5.3 1.9m8.7-8.1-2.6 14-5.8-4.8m8.4-9.2-8.4 9.2" />
+    </svg>
+  );
+}
+
 export function ClockIcon({ className = "h-3.5 w-3.5", ...props }: IconProps) {
   return (
     <svg

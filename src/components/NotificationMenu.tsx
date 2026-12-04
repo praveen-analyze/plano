@@ -14,7 +14,9 @@ export default async function NotificationMenu({ me }: { me: Profile }) {
     is_self_assigned: false,
     deleted_at: null,
     created_at: { $lte: through },
-    ...(me.role === "worker" ? { assigned_to: new ObjectId(me.id) } : {}),
+    // A task's assignment notification goes only to its assignee — never to
+    // whoever assigned it, and never to any other teammate.
+    assigned_to: new ObjectId(me.id),
   };
   // Self assignments never generate notifications, including hidden self tasks.
   const tasks = await tasksCollection();

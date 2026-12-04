@@ -48,3 +48,33 @@ export interface TeamSettings {
   tl_sees_self_assigned: boolean;
   workers_can_assign_others: boolean;
 }
+
+export type ChatConversationKind = "dm" | "group";
+
+export interface ChatConversation {
+  id: string;
+  kind: ChatConversationKind;
+  // Group display name; always null for a DM (the UI shows the other member's name instead).
+  name: string | null;
+  member_ids: string[];
+  created_by: string;
+  created_at: string;
+  last_message_at: string | null;
+  // Messages in this conversation sent after this viewer's last read, excluding their own.
+  unread_count: number;
+}
+
+export interface ChatMessage {
+  id: string;
+  // A ChatConversation id, or the literal "team" for the whole-team broadcast channel.
+  conversation_id: string;
+  sender_id: string;
+  text: string;
+  // Teammate ids tagged with "@Name" in the text, resolved server-side against real profiles.
+  mention_ids: string[];
+  created_at: string;
+  // Set once edited, within the 15-minute edit window; text/mention_ids reflect the latest edit.
+  edited: boolean;
+  // Once true, text is cleared server-side; the UI shows a "message deleted" placeholder.
+  deleted: boolean;
+}

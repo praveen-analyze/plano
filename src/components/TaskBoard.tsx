@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { format, isPast, parseISO } from "date-fns";
+import { format, parseISO } from "date-fns";
 import type { Priority, Profile, Task, TaskStatus } from "@/lib/types";
 import {
   createTask,
@@ -9,6 +9,7 @@ import {
   saveTaskCompletionDetails,
   updateTaskStatus,
 } from "@/app/actions/tasks";
+import { deadlineState } from "@/lib/report-context";
 import { formatEstimatedTime, roleLabel } from "@/lib/labels";
 import TaskAgeBadge from "@/components/TaskAgeBadge";
 import DeletedTasksPanel from "@/components/DeletedTasksPanel";
@@ -100,12 +101,9 @@ function formatDueDate(dueDate: string | null): string {
 }
 
 function isTaskOverdue(task: Task): boolean {
-  if (!task.due_date || task.status === "done") return false;
-  try {
-    return isPast(parseISO(task.due_date));
-  } catch {
-    return false;
-  }
+  // Same IST-anchored rule the AI report uses, so a task's overdue state
+  // never disagrees between the board and the Reports feature.
+  return deadlineState(task, new Date()) === "overdue";
 }
 
 function formatLinkLabel(url: string): string {
@@ -444,7 +442,7 @@ function getLockState(task: Task, me: Profile): { locked: boolean; reason?: stri
   if (me.role === "tl" && task.is_self_assigned && task.assignee?.role === "worker") {
     return {
       locked: true,
-      reason: "Worker self-assigned task: only the worker or Owner/Manager can update it.",
+      reason: "Employee self-assigned task: only the employee or Owner/Manager can update it.",
     };
   }
   if (task.is_self_assigned && task.assignee?.role === "tl" && me.role !== "owner_manager") {
@@ -492,11 +490,11 @@ export default function TaskBoard({
       { value: "all", label: "All teammates" },
       ...teammates.map((t) => ({
         value: t.id,
-        label: t.name,
+        label: `${t.name}${t.id === me.id ? " (myself)" : ""}`,
         hint: t.job_title || roleLabel(t.role),
       })),
     ],
-    [teammates]
+    [teammates, me.id]
   );
 
   const priorityFilterOptions: SelectOption[] = useMemo(
@@ -511,7 +509,7 @@ export default function TaskBoard({
     () =>
       teammates.map((t) => ({
         value: t.id,
-        label: `${t.name}${t.id === me.id ? " (you)" : ""}`,
+        label: `${t.name}${t.id === me.id ? " (myself)" : ""}`,
         hint: t.job_title || roleLabel(t.role),
       })),
     [teammates, me.id]

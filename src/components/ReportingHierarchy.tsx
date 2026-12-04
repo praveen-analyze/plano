@@ -179,13 +179,13 @@ export default function ReportingHierarchy({
 
             <div className="w-full flex flex-col items-center">
               <div className="inline-flex items-center gap-2 rounded-full bg-[var(--ta-surface-subtle)] px-3.5 py-1 text-xs font-medium text-[var(--ta-ink-secondary)] mb-3">
-                <span>Team Specialists &amp; Workers</span>
+                <span>Employees</span>
                 <span className="font-mono tabular-nums text-[var(--ta-ink-muted)]">
                   {workers.length}
                 </span>
               </div>
               {workers.length === 0 ? (
-                <p className="text-xs text-[var(--ta-ink-muted)] py-2">No workers added yet</p>
+                <p className="text-xs text-[var(--ta-ink-muted)] py-2">No employees added yet</p>
               ) : (
                 <StaggerIn className="w-full max-w-4xl border-t border-[var(--ta-border)] pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {workers.map((p) => (

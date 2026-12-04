@@ -3,7 +3,18 @@
 
 import { ObjectId, type Collection, type WithId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
-import type { Priority, Profile, Role, Task, TaskStatus, Team, TeamSettings } from "@/lib/types";
+import type {
+  ChatConversation,
+  ChatConversationKind,
+  ChatMessage,
+  Priority,
+  Profile,
+  Role,
+  Task,
+  TaskStatus,
+  Team,
+  TeamSettings,
+} from "@/lib/types";
 
 export interface ProfileDoc {
   _id?: ObjectId;
@@ -51,6 +62,42 @@ export interface TeamSettingsDoc {
   workers_can_assign_others: boolean;
 }
 
+export interface ChatConversationDoc {
+  _id?: ObjectId;
+  team: Team;
+  kind: ChatConversationKind;
+  name?: string | null;
+  // Manually curated by the creator (and, for a group, an Owner/Manager).
+  member_ids: ObjectId[];
+  created_by: ObjectId;
+  created_at: Date;
+  last_message_at?: Date | null;
+}
+
+export interface ChatMessageDoc {
+  _id?: ObjectId;
+  team: Team;
+  // A ChatConversationDoc _id, or the literal "team" for the whole-team channel.
+  conversation_id: ObjectId | "team";
+  sender_id: ObjectId;
+  text: string;
+  mention_ids: ObjectId[];
+  created_at: Date;
+  edited_at?: Date | null;
+  // Soft delete: text/mention_ids are cleared server-side when this is set.
+  deleted_at?: Date | null;
+}
+
+// One row per (user, conversation) — tracks how far a user has read, so
+// unread counts can be computed without a per-message "seen by" list.
+export interface ChatReadDoc {
+  _id?: ObjectId;
+  team: Team;
+  user_id: ObjectId;
+  conversation_id: ObjectId | "team";
+  last_read_at: Date;
+}
+
 const DEFAULT_TEAM_SETTINGS: Omit<TeamSettingsDoc, "_id"> = {
   tl_sees_self_assigned: true,
   workers_can_assign_others: false,
@@ -69,6 +116,21 @@ export async function tasksCollection(): Promise<Collection<TaskDoc>> {
 export async function teamSettingsCollection(): Promise<Collection<TeamSettingsDoc>> {
   const db = await getDb();
   return db.collection<TeamSettingsDoc>("team_settings");
+}
+
+export async function chatConversationsCollection(): Promise<Collection<ChatConversationDoc>> {
+  const db = await getDb();
+  return db.collection<ChatConversationDoc>("chat_conversations");
+}
+
+export async function chatMessagesCollection(): Promise<Collection<ChatMessageDoc>> {
+  const db = await getDb();
+  return db.collection<ChatMessageDoc>("chat_messages");
+}
+
+export async function chatReadsCollection(): Promise<Collection<ChatReadDoc>> {
+  const db = await getDb();
+  return db.collection<ChatReadDoc>("chat_reads");
 }
 
 export async function getTeamSettings(team: Team): Promise<TeamSettings> {
@@ -123,5 +185,33 @@ export function taskToJSON(doc: WithId<TaskDoc>): Task {
     completion_note: typeof doc.completion_note === "string" ? doc.completion_note : null,
     created_at: doc.created_at.toISOString(),
     completed_at: doc.completed_at ? doc.completed_at.toISOString() : null,
+  };
+}
+
+// unreadCount is computed by the caller (it depends on the viewer), not stored on the doc.
+export function chatConversationToJSON(doc: WithId<ChatConversationDoc>, unreadCount = 0): ChatConversation {
+  return {
+    id: doc._id.toString(),
+    kind: doc.kind,
+    name: typeof doc.name === "string" && doc.name.length > 0 ? doc.name : null,
+    member_ids: doc.member_ids.map((id) => id.toString()),
+    created_by: doc.created_by.toString(),
+    created_at: doc.created_at.toISOString(),
+    last_message_at: doc.last_message_at ? doc.last_message_at.toISOString() : null,
+    unread_count: unreadCount,
+  };
+}
+
+export function chatMessageToJSON(doc: WithId<ChatMessageDoc>): ChatMessage {
+  const deleted = Boolean(doc.deleted_at);
+  return {
+    id: doc._id.toString(),
+    conversation_id: doc.conversation_id === "team" ? "team" : doc.conversation_id.toString(),
+    sender_id: doc.sender_id.toString(),
+    text: deleted ? "" : doc.text,
+    mention_ids: deleted ? [] : doc.mention_ids.map((id) => id.toString()),
+    created_at: doc.created_at.toISOString(),
+    edited: Boolean(doc.edited_at),
+    deleted,
   };
 }

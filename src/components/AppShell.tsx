@@ -4,10 +4,12 @@ import type { Profile } from "@/lib/types";
 import { logout } from "@/app/actions/auth";
 import { roleLabel, teamLabel } from "@/lib/labels";
 import Avatar from "@/components/Avatar";
+import ChatNavBadge from "@/components/ChatNavBadge";
 import NotificationMenu from "@/components/NotificationMenu";
 import ThemeToggle from "@/components/ThemeToggle";
 import RevealText from "@/components/motion/RevealText";
 import {
+  ChatNavIcon,
   LogoutIcon,
   PlanoLogo,
   PlanoMark,
@@ -26,10 +28,11 @@ export default function AppShell({
   me: Profile;
   title: string;
   subtitle?: string;
-  active: "dashboard" | "admin" | "profile";
+  active: "dashboard" | "chat" | "admin" | "profile";
   children: ReactNode;
 }) {
   const showDashboardLink = me.role !== "admin";
+  const showChatLink = me.role !== "admin";
   const showAdminLink = me.is_admin;
 
   return (
@@ -59,6 +62,22 @@ export default function AppShell({
                 >
                   <TasksNavIcon className="h-[18px] w-[18px] shrink-0" />
                   <span>Dashboard</span>
+                </Link>
+              )}
+
+              {showChatLink && (
+                <Link
+                  href="/chat"
+                  aria-current={active === "chat" ? "page" : undefined}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                    active === "chat"
+                      ? "bg-[var(--ta-brand-wash)] text-[var(--ta-brand)] font-semibold"
+                      : "text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-canvas)] hover:text-[var(--ta-ink)]"
+                  }`}
+                >
+                  <ChatNavIcon className="h-[18px] w-[18px] shrink-0" />
+                  <span>Team Chat</span>
+                  <span className="ml-auto"><ChatNavBadge me={me} /></span>
                 </Link>
               )}
 
@@ -155,6 +174,22 @@ export default function AppShell({
                     }`}
                   >
                     Dashboard
+                  </Link>
+                )}
+                {showChatLink && (
+                  <Link
+                    href="/chat"
+                    aria-current={active === "chat" ? "page" : undefined}
+                    className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                      active === "chat"
+                        ? "bg-[var(--ta-brand-wash)] text-[var(--ta-brand)]"
+                        : "text-[var(--ta-ink-secondary)] border border-[var(--ta-border)]"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      Chat
+                      <ChatNavBadge me={me} />
+                    </span>
                   </Link>
                 )}
                 {showAdminLink && (

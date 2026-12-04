@@ -260,7 +260,7 @@ export default function ReportChat() {
 
                 {overview.members.length === 0 ? (
                   <p className="text-xs text-[var(--ta-ink-muted)] py-2">
-                    No Team Leads or Workers found.
+                    No Team Leads or Employees found.
                   </p>
                 ) : (
                   <div className="space-y-2">
@@ -349,7 +349,7 @@ export default function ReportChat() {
               <div className="plano-ai-welcome">
                 <h3>Team overview &amp; quick chat</h3>
                 <p>
-                  Click <strong>SEO Team Report</strong> above to see what Workers and Team Leads
+                  Click <strong>SEO Team Report</strong> above to see what Employees and Team Leads
                   completed for the chosen date, or ask a question below.
                 </p>
               </div>

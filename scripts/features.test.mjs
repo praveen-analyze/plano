@@ -16,6 +16,8 @@ function load(file, deps, globals = {}) {
   vm.runInNewContext(code, {
     exports, require: name => {
       if (name === "@/lib/report-context") return load("src/lib/report-context.ts", {});
+      if (name === "@/lib/mentions") return load("src/lib/mentions.ts", {});
+      if (name === "@/lib/chat-unread") return load("src/lib/chat-unread.ts", deps);
       if (!(name in deps)) throw new Error("Unexpected import: " + name);
       return deps[name];
     }, process: { env: { GROQ_API_KEY: "test-key" } }, Date, AbortSignal, ...globals,
@@ -59,11 +61,12 @@ test("unauthenticated/admin deletion and invalid ids never query tasks", async (
     assert.ok((await api.deleteTask("bad-id")).error);
   }
 });
-test("report service denies workers, admins and signed-out requests", async () => {
-  for (const role of [null, "worker", "admin"]) {
+test("report service denies admins and signed-out requests, but allows workers", async () => {
+  for (const role of [null, "admin"]) {
     const api = load("src/app/actions/reports.ts", {
       "@/lib/auth": { getCurrentUser: async () => role ? { role } : null },
       "@/lib/db": {},
+      mongodb: { ObjectId },
     });
     assert.ok((await api.askReport("2026-12-01", [{ role: "user", content: "Report" }])).error);
   }
@@ -82,6 +85,7 @@ test("reports enforce dates, conversation validation, team visibility, and India
       }}),
       profilesCollection: async () => ({ find: () => ({ toArray: async () => [] }) }),
     },
+    mongodb: { ObjectId },
   }, { fetch: async (_url, options) => {
     request = JSON.parse(options.body);
     return { ok: true, json: async () => ({ choices: [{ message: { content: "No activity." } }] }) };
@@ -98,6 +102,35 @@ test("reports enforce dates, conversation validation, team visibility, and India
   assert.equal(query.$or, undefined, "Previously completed tasks must be included");
   assert.equal(request.messages[0].role, "system");
   assert.ok(request.messages[0].content.includes("CURRENT status"));
+});
+test("workers get report access scoped to only their own tasks and identity", async () => {
+  let taskQuery;
+  let peopleQuery;
+  const workerId = mine.toString();
+  const api = load("src/app/actions/reports.ts", {
+    "@/lib/auth": { getCurrentUser: async () => ({ role: "worker", team: "seo", id: workerId }) },
+    "@/lib/db": {
+      taskToJSON: doc => doc,
+      getTeamSettings: async () => ({ tl_sees_self_assigned: true }),
+      tasksCollection: async () => ({ find: filter => {
+        taskQuery = filter;
+        return { sort: () => ({ limit: () => ({ toArray: async () => [] }) }) };
+      }}),
+      profilesCollection: async () => ({ find: filter => {
+        peopleQuery = filter;
+        return { toArray: async () => [] };
+      }}),
+    },
+    mongodb: { ObjectId },
+  }, { fetch: async (_url, options) => ({
+    ok: true,
+    json: async () => ({ choices: [{ message: { content: JSON.parse(options.body).messages[0].content } }] }),
+  }) });
+  const history = [{ role: "user", content: "Report" }];
+  const result = await api.askReport("2026-12-01", history);
+  assert.equal(taskQuery.assigned_to.toString(), workerId);
+  assert.equal(peopleQuery._id.toString(), workerId);
+  assert.ok(result.answer.includes("Employees"), "prompt should address Employees as a valid audience");
 });
 test("legacy blocked records remain visible as To do", () => {
   const api = load("src/lib/db.ts", { mongodb: { ObjectId }, "@/lib/mongodb": {} });
@@ -178,4 +211,255 @@ test("already deleted tasks cannot be deleted twice", async () => {
     }) },
   });
   assert.ok((await api.deleteTask(taskId.toString())).error);
+});
+
+test("team broadcast: every role can post and read", async () => {
+  function makeApi(role) {
+    let inserted = null;
+    const api = load("src/app/actions/chat.ts", {
+      "next/cache": { revalidatePath: () => {} }, mongodb: { ObjectId },
+      "@/lib/auth": { getCurrentUser: async () => ({ id: mine.toString(), team: "seo", role }) },
+      "@/lib/db": {
+        chatMessagesCollection: async () => ({
+          insertOne: async doc => { inserted = doc; return { insertedId: new ObjectId() }; },
+          find: () => ({ sort: () => ({ limit: () => ({ toArray: async () => [] }) }) }),
+        }),
+        chatMessageToJSON: doc => doc,
+        chatConversationsCollection: async () => ({ updateOne: async () => { throw new Error("team has no conversation doc"); } }),
+        profilesCollection: async () => ({ find: () => ({ toArray: async () => [] }) }),
+      },
+    });
+    return { api, getInserted: () => inserted };
+  }
+  for (const role of ["worker", "tl", "owner_manager"]) {
+    const { api, getInserted } = makeApi(role);
+    const sendResult = await api.sendMessage("team", "hello team");
+    assert.ok(sendResult.success);
+    assert.equal(getInserted().conversation_id, "team");
+
+    const readResult = await api.getMessages("team");
+    assert.equal(readResult.error, undefined, "every role can read the team channel");
+  }
+});
+
+test("chat group creation and @mentions only ever resolve to existing teammates", async () => {
+  const realId = new ObjectId();
+  const fakeId = new ObjectId().toString();
+  let insertedGroup = null;
+  let insertedMessage = null;
+  const groupConvoId = new ObjectId();
+  const api = load("src/app/actions/chat.ts", {
+    "next/cache": { revalidatePath: () => {} }, mongodb: { ObjectId },
+    "@/lib/auth": { getCurrentUser: async () => ({ id: mine.toString(), team: "seo", role: "tl" }) },
+    "@/lib/db": {
+      profilesCollection: async () => ({
+        find: filter => ({
+          toArray: async () => {
+            const all = [{ _id: realId, name: "Vignesh" }];
+            if (filter._id && filter._id.$in) {
+              const idSet = new Set(filter._id.$in.map(String));
+              return all.filter(p => idSet.has(p._id.toString()));
+            }
+            return all;
+          },
+        }),
+      }),
+      chatConversationsCollection: async () => ({
+        insertOne: async doc => { insertedGroup = doc; return { insertedId: groupConvoId }; },
+        findOne: async () => ({
+          _id: groupConvoId, team: "seo", kind: "group",
+          member_ids: [new ObjectId(mine.toString()), realId],
+        }),
+        updateOne: async () => {},
+      }),
+      chatMessagesCollection: async () => ({
+        insertOne: async doc => { insertedMessage = doc; return { insertedId: new ObjectId() }; },
+      }),
+    },
+  });
+
+  // Only a fake id is offered: nothing real to add, so the group isn't created.
+  const onlyFake = new FormData();
+  onlyFake.set("name", "Content Team");
+  onlyFake.append("member_ids", fakeId);
+  const failResult = await api.createGroup(onlyFake);
+  assert.ok(failResult.error);
+  assert.equal(insertedGroup, null);
+
+  // A mix of a real and a fake id keeps only the real one, plus the creator.
+  const mixed = new FormData();
+  mixed.set("name", "Content Team");
+  mixed.append("member_ids", fakeId);
+  mixed.append("member_ids", realId.toString());
+  const okResult = await api.createGroup(mixed);
+  assert.ok(okResult.success);
+  const memberIdStrings = Array.from(insertedGroup.member_ids, String);
+  assert.deepEqual(new Set(memberIdStrings), new Set([realId.toString(), mine.toString()]));
+
+  // Tagging "@Vignesh" (real) resolves; "@Nobody" (not a real teammate) never does.
+  await api.sendMessage(groupConvoId.toString(), "Hey @Vignesh and @Nobody, check this out");
+  assert.deepEqual(Array.from(insertedMessage.mention_ids, String), [realId.toString()]);
+});
+
+test("only a conversation's own members can read or post in it", async () => {
+  const strangerConvoId = new ObjectId();
+  const api = load("src/app/actions/chat.ts", {
+    "next/cache": { revalidatePath: () => {} }, mongodb: { ObjectId },
+    "@/lib/auth": { getCurrentUser: async () => ({ id: mine.toString(), team: "seo", role: "worker" }) },
+    "@/lib/db": {
+      chatConversationsCollection: async () => ({
+        findOne: async () => ({
+          _id: strangerConvoId, team: "seo", kind: "dm",
+          member_ids: [other, new ObjectId()],
+        }),
+      }),
+      chatMessagesCollection: async () => ({
+        find: () => ({ sort: () => ({ limit: () => ({ toArray: async () => [] }) }) }),
+      }),
+    },
+  });
+  assert.ok((await api.getMessages(strangerConvoId.toString())).error);
+  assert.ok((await api.sendMessage(strangerConvoId.toString(), "hi")).error);
+});
+
+test("editMessage enforces ownership, the 15-minute window, and re-resolves mentions", async () => {
+  const realId = new ObjectId();
+  const msgId = new ObjectId();
+  function makeApi({ senderId, createdAt }) {
+    let updated = null;
+    const api = load("src/app/actions/chat.ts", {
+      "next/cache": { revalidatePath: () => {} }, mongodb: { ObjectId },
+      "@/lib/auth": { getCurrentUser: async () => ({ id: mine.toString(), team: "seo", role: "worker" }) },
+      "@/lib/db": {
+        chatMessagesCollection: async () => ({
+          findOne: async () => ({
+            _id: msgId, team: "seo", sender_id: senderId, text: "old text", created_at: createdAt, deleted_at: null,
+          }),
+          updateOne: async (filter, update) => { updated = update.$set; },
+        }),
+        profilesCollection: async () => ({ find: () => ({ toArray: async () => [{ _id: realId, name: "Vignesh" }] }) }),
+      },
+    });
+    return { api, getUpdated: () => updated };
+  }
+
+  {
+    const { api, getUpdated } = makeApi({ senderId: other, createdAt: new Date() });
+    const result = await api.editMessage(msgId.toString(), "new text");
+    assert.ok(result.error, "only the sender can edit");
+    assert.equal(getUpdated(), null);
+  }
+  {
+    const old = new Date(Date.now() - 16 * 60 * 1000);
+    const { api, getUpdated } = makeApi({ senderId: mine, createdAt: old });
+    const result = await api.editMessage(msgId.toString(), "new text");
+    assert.ok(result.error, "editing past 15 minutes is refused");
+    assert.equal(getUpdated(), null);
+  }
+  {
+    const { api, getUpdated } = makeApi({ senderId: mine, createdAt: new Date() });
+    const result = await api.editMessage(msgId.toString(), "Hey @Vignesh, updated");
+    assert.ok(result.success);
+    assert.equal(getUpdated().text, "Hey @Vignesh, updated");
+    assert.deepEqual(Array.from(getUpdated().mention_ids, String), [realId.toString()]);
+  }
+});
+
+test("deleteMessage requires ownership, clears content, and is idempotent", async () => {
+  const msgId = new ObjectId();
+  function makeApi({ senderId, deletedAt }) {
+    let updated = null;
+    let updateCalls = 0;
+    const api = load("src/app/actions/chat.ts", {
+      "next/cache": { revalidatePath: () => {} }, mongodb: { ObjectId },
+      "@/lib/auth": { getCurrentUser: async () => ({ id: mine.toString(), team: "seo", role: "worker" }) },
+      "@/lib/db": {
+        chatMessagesCollection: async () => ({
+          findOne: async () => ({
+            _id: msgId, team: "seo", sender_id: senderId, text: "secret", mention_ids: [], deleted_at: deletedAt,
+          }),
+          updateOne: async (filter, update) => { updated = update.$set; updateCalls++; },
+        }),
+      },
+    });
+    return { api, getUpdated: () => updated, getUpdateCalls: () => updateCalls };
+  }
+
+  {
+    const { api, getUpdateCalls } = makeApi({ senderId: other, deletedAt: null });
+    const result = await api.deleteMessage(msgId.toString());
+    assert.ok(result.error, "only the sender can delete");
+    assert.equal(getUpdateCalls(), 0);
+  }
+  {
+    const { api, getUpdated, getUpdateCalls } = makeApi({ senderId: mine, deletedAt: null });
+    const result = await api.deleteMessage(msgId.toString());
+    assert.ok(result.success);
+    assert.equal(getUpdateCalls(), 1);
+    assert.equal(getUpdated().text, "");
+    assert.equal(getUpdated().mention_ids.length, 0);
+    assert.ok(getUpdated().deleted_at instanceof Date);
+  }
+  {
+    const { api, getUpdateCalls } = makeApi({ senderId: mine, deletedAt: new Date() });
+    const result = await api.deleteMessage(msgId.toString());
+    assert.ok(result.success, "deleting an already-deleted message is a no-op success");
+    assert.equal(getUpdateCalls(), 0);
+  }
+});
+
+test("deleteGroup is restricted to the group's creator or an Owner/Manager", async () => {
+  const groupId = new ObjectId();
+  function makeApi(role) {
+    let deletedConvo = false;
+    let deletedMessages = false;
+    const api = load("src/app/actions/chat.ts", {
+      "next/cache": { revalidatePath: () => {} }, mongodb: { ObjectId },
+      "@/lib/auth": { getCurrentUser: async () => ({ id: mine.toString(), team: "seo", role }) },
+      "@/lib/db": {
+        chatConversationsCollection: async () => ({
+          findOne: async () => ({ _id: groupId, team: "seo", kind: "group", created_by: other }),
+          deleteOne: async () => { deletedConvo = true; },
+        }),
+        chatMessagesCollection: async () => ({ deleteMany: async () => { deletedMessages = true; } }),
+        chatReadsCollection: async () => ({ deleteMany: async () => {} }),
+      },
+    });
+    return { api, wasDeleted: () => deletedConvo && deletedMessages };
+  }
+
+  const { api: workerApi, wasDeleted: workerDeleted } = makeApi("worker");
+  const refused = await workerApi.deleteGroup(groupId.toString());
+  assert.ok(refused.error);
+  assert.equal(workerDeleted(), false);
+
+  const { api: managerApi, wasDeleted: managerDeleted } = makeApi("owner_manager");
+  const allowed = await managerApi.deleteGroup(groupId.toString());
+  assert.ok(allowed.success);
+  assert.ok(managerDeleted());
+});
+
+test("getConversations reports unread counts per conversation and for the team channel", async () => {
+  const convoId = new ObjectId();
+  const api = load("src/app/actions/chat.ts", {
+    "next/cache": { revalidatePath: () => {} }, mongodb: { ObjectId },
+    "@/lib/auth": { getCurrentUser: async () => ({ id: mine.toString(), team: "seo", role: "worker" }) },
+    "@/lib/db": {
+      chatConversationsCollection: async () => ({
+        find: () => ({
+          toArray: async () => [{ _id: convoId }],
+          sort: () => ({ toArray: async () => [{ _id: convoId, kind: "dm" }] }),
+        }),
+      }),
+      chatConversationToJSON: (doc, unread) => ({ id: doc._id.toString(), unread_count: unread }),
+      chatReadsCollection: async () => ({ find: () => ({ toArray: async () => [] }) }),
+      chatMessagesCollection: async () => ({
+        countDocuments: async filter => (filter.conversation_id === "team" ? 2 : 3),
+      }),
+    },
+  });
+
+  const result = await api.getConversations();
+  assert.equal(result.teamUnreadCount, 2);
+  assert.equal(result.conversations[0].unread_count, 3);
 });

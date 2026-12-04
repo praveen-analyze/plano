@@ -4,7 +4,7 @@ export function roleLabel(role: Role): string {
   if (role === "owner_manager") return "Owner / Manager";
   if (role === "tl") return "Team lead";
   if (role === "admin") return "Admin";
-  return "Worker";
+  return "Employee";
 }
 
 export function teamLabel(team: Team): string {

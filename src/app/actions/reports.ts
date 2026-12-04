@@ -1,5 +1,6 @@
 "use server";
 
+import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { getTeamSettings, profileToJSON, profilesCollection, tasksCollection, taskToJSON } from "@/lib/db";
 import type { Role } from "@/lib/types";
@@ -24,8 +25,8 @@ export async function getSeoTeamOverview(date: string): Promise<{
   members?: SeoMemberOverview[];
 }> {
   const me = await getCurrentUser();
-  if (!me || (me.role !== "tl" && me.role !== "owner_manager")) {
-    return { error: "Reports are available only to Team Leads and Managers." };
+  if (!me || me.role === "admin") {
+    return { error: "Reports aren't available for Admin accounts." };
   }
   if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return { error: "Choose a valid date." };
@@ -39,11 +40,13 @@ export async function getSeoTeamOverview(date: string): Promise<{
     return { error: "Choose today or an earlier date." };
   }
 
+  const isWorker = me.role === "worker";
+
   try {
     const settings = await getTeamSettings(me.team);
     const profiles = await profilesCollection();
     const profileDocs = await profiles
-      .find({ team: me.team, role: { $in: ["tl", "worker"] } })
+      .find(isWorker ? { team: me.team, _id: new ObjectId(me.id) } : { team: me.team, role: { $in: ["tl", "worker"] } })
       .sort({ name: 1 })
       .toArray();
     const people = profileDocs.map(profileToJSON);
@@ -59,6 +62,8 @@ export async function getSeoTeamOverview(date: string): Promise<{
       .find({
         team: me.team,
         deleted_at: null,
+        // Workers only ever see their own tasks, same as the task board.
+        ...(isWorker ? { assigned_to: new ObjectId(me.id) } : {}),
         ...(me.role === "tl" && !settings.tl_sees_self_assigned ? { is_self_assigned: { $ne: true } } : {}),
         created_at: { $lt: end },
       })
@@ -121,8 +126,8 @@ export async function getSeoTeamOverview(date: string): Promise<{
 
 export async function askReport(date: string, history: Message[]) {
   const me = await getCurrentUser();
-  if (!me || (me.role !== "tl" && me.role !== "owner_manager")) {
-    return { error: "Reports are available only to Team Leads and Managers." };
+  if (!me || me.role === "admin") {
+    return { error: "Reports aren't available for Admin accounts." };
   }
   if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: "Choose a valid date." };
   const start = new Date(date + "T00:00:00+05:30");
@@ -139,18 +144,26 @@ export async function askReport(date: string, history: Message[]) {
   const key = process.env.GROQ_API_KEY;
   if (!key) return { error: "Report chat is not configured. Add GROQ_API_KEY to the server environment." };
 
+  const isWorker = me.role === "worker";
+
   try {
     const settings = await getTeamSettings(me.team);
     const tasks = await tasksCollection();
     const docs = await tasks.find({
       team: me.team, deleted_at: null,
+      // Workers only ever see their own tasks, same as the task board.
+      ...(isWorker ? { assigned_to: new ObjectId(me.id) } : {}),
       ...(me.role === "tl" && !settings.tl_sees_self_assigned ? { is_self_assigned: { $ne: true } } : {}),
       created_at: { $lt: end },
     }).sort({ created_at: -1 }).limit(501).toArray();
     if (docs.length > 500) return { error: "This report exceeds 500 tasks. Narrow the team's task backlog before generating a report." };
     const profiles = await profilesCollection();
-    const people = await profiles.find({ team: me.team, role: { $ne: "admin" } }, { projection: { name: 1 } }).toArray();
-    const context = JSON.stringify(buildReportContext(docs.map(taskToJSON), people.map(p => ({ id: p._id.toString(), name: p.name })), date, new Date(), me.role === "tl" && !settings.tl_sees_self_assigned));
+    const people = await profiles.find(
+      isWorker ? { team: me.team, _id: new ObjectId(me.id) } : { team: me.team, role: { $ne: "admin" } },
+      { projection: { name: 1 } }
+    ).toArray();
+    const visibilityLimited = isWorker || (me.role === "tl" && !settings.tl_sees_self_assigned);
+    const context = JSON.stringify(buildReportContext(docs.map(taskToJSON), people.map(p => ({ id: p._id.toString(), name: p.name })), date, new Date(), visibilityLimited));
     if (context.length > 120000) return { error: "Report data is too large. Please reduce the task backlog." };
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",

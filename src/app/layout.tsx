@@ -33,7 +33,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full flex flex-col font-sans bg-[var(--ta-canvas)] text-[var(--ta-ink)]">
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col font-sans bg-[var(--ta-canvas)] text-[var(--ta-ink)]"
+      >
         {children}
       </body>
     </html>

@@ -67,7 +67,7 @@ export default async function DashboardPage() {
       }
       active="dashboard"
     >
-      {canSeeAnalytics && <ReportChat />}
+      <ReportChat />
       {canSeeAnalytics && <AnalyticsPanel tasks={analyticsTasks} teammates={teammates} />}
       <TaskBoard deletionActivity={deletionActivity} me={me} teammates={teammates || []} tasks={tasks || []} />
     </AppShell>
