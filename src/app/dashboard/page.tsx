@@ -2,9 +2,8 @@ import { redirect } from "next/navigation";
 import { ObjectId } from "mongodb";
 import AppShell from "@/components/AppShell";
 import { getDeletedTaskActivity } from "@/app/actions/deletions";
-import ReportChat from "@/components/ReportChat";
 import TaskBoard from "@/components/TaskBoard";
-import AnalyticsPanel from "@/components/AnalyticsPanel";
+import { LazyAnalyticsPanel, LazyReportChat } from "@/components/LazyDashboardWidgets";
 import type { Profile, Task } from "@/lib/types";
 import { getCurrentUser } from "@/lib/auth";
 import { getTeamSettings, profileToJSON, profilesCollection, taskToJSON, tasksCollection } from "@/lib/db";
@@ -70,8 +69,8 @@ export default async function DashboardPage() {
       }
       active="dashboard"
     >
-      <ReportChat />
-      {canSeeAnalytics && <AnalyticsPanel tasks={analyticsTasks} teammates={teammates} />}
+      <LazyReportChat />
+      {canSeeAnalytics && <LazyAnalyticsPanel tasks={analyticsTasks} teammates={teammates} />}
       <TaskBoard deletionActivity={deletionActivity} me={me} teammates={teammates || []} tasks={tasks || []} />
     </AppShell>
   );

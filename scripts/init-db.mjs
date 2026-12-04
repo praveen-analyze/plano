@@ -49,6 +49,14 @@ try {
 
   await db.collection("tasks").createIndex({ team: 1, "deletion.actor_role": 1, deleted_at: -1, _id: -1 }, { name: "deletion_activity" });
 
+  await db.collection("profiles").createIndex({ team: 1, role: 1 }, { name: "team_role" });
+  await db.collection("tasks").createIndex({ team: 1, deleted_at: 1, assigned_to: 1, created_at: -1 }, { name: "team_visible_tasks" });
+
+  // Team chat: conversation lists, message threads, and unread counts.
+  await db.collection("chat_conversations").createIndex({ team: 1, member_ids: 1, last_message_at: -1 }, { name: "team_member_recent" });
+  await db.collection("chat_messages").createIndex({ conversation_id: 1, created_at: -1 }, { name: "conversation_recent" });
+  await db.collection("chat_reads").createIndex({ user_id: 1, conversation_id: 1 }, { name: "user_conversation" });
+
   // --- Migration: per-profile tl_sees_self_assigned -> one row per team in
   // team_settings. ---
   const profiles = db.collection("profiles");

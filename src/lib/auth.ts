@@ -2,6 +2,7 @@
 // Not safe to import from middleware.ts (uses next/headers + MongoDB,
 // both Node-only) — middleware imports "@/lib/session" directly instead.
 
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { ObjectId } from "mongodb";
 import { profileToJSON, profilesCollection } from "@/lib/db";
@@ -10,7 +11,9 @@ import type { Profile } from "@/lib/types";
 
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
 
-export async function getCurrentUser(): Promise<Profile | null> {
+// Memoized per request: the page, layout children and in-render server actions
+// all ask for the user, and each used to cost its own DB round trip.
+export const getCurrentUser = cache(async (): Promise<Profile | null> => {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const uid = await verifySessionToken(token);
@@ -19,7 +22,7 @@ export async function getCurrentUser(): Promise<Profile | null> {
   const profiles = await profilesCollection();
   const doc = await profiles.findOne({ _id: new ObjectId(uid) });
   return doc ? profileToJSON(doc) : null;
-}
+});
 
 export async function setSessionCookie(userId: string): Promise<void> {
   const token = await createSessionToken(userId, SESSION_MAX_AGE_SECONDS * 1000);
