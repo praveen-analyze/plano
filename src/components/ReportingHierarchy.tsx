@@ -5,6 +5,7 @@ import type { Profile } from "@/lib/types";
 import { roleLabel } from "@/lib/labels";
 import Avatar from "@/components/Avatar";
 import { ChevronDownIcon, HierarchyIcon, ShieldIcon } from "@/components/Icons";
+import StaggerIn from "@/components/motion/StaggerIn";
 
 function MemberNode({
   person,
@@ -29,9 +30,9 @@ function MemberNode({
 
   return (
     <div
-      className={`rounded-xl border px-4 py-3.5 flex items-start gap-3 min-w-[220px] transition-colors ${tierStyles}`}
+      className={`ta-card-interactive rounded-xl border px-4 py-3.5 flex items-start gap-3 min-w-[220px] ${tierStyles}`}
     >
-      <Avatar name={person.name} size="md" />
+      <Avatar name={person.name} src={person.avatar_url} size="md" />
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-semibold text-[var(--ta-ink)] truncate">
@@ -146,11 +147,11 @@ export default function ReportingHierarchy({
                   No Owner / Manager assigned yet
                 </p>
               ) : (
-                <div className="flex flex-wrap justify-center gap-3 w-full">
+                <StaggerIn className="flex flex-wrap justify-center gap-3 w-full">
                   {ownerManagers.map((p) => (
                     <MemberNode key={p.id} person={p} tier="owner" />
                   ))}
-                </div>
+                </StaggerIn>
               )}
             </div>
 
@@ -166,11 +167,11 @@ export default function ReportingHierarchy({
                   No Team Lead assigned yet
                 </p>
               ) : (
-                <div className="flex flex-wrap justify-center gap-3 w-full">
+                <StaggerIn className="flex flex-wrap justify-center gap-3 w-full">
                   {teamLeads.map((p) => (
                     <MemberNode key={p.id} person={p} tier="tl" />
                   ))}
-                </div>
+                </StaggerIn>
               )}
             </div>
 
@@ -186,11 +187,11 @@ export default function ReportingHierarchy({
               {workers.length === 0 ? (
                 <p className="text-xs text-[var(--ta-ink-muted)] py-2">No workers added yet</p>
               ) : (
-                <div className="w-full max-w-4xl border-t border-[var(--ta-border)] pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <StaggerIn className="w-full max-w-4xl border-t border-[var(--ta-border)] pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {workers.map((p) => (
                     <MemberNode key={p.id} person={p} tier="worker" />
                   ))}
-                </div>
+                </StaggerIn>
               )}
             </div>
 

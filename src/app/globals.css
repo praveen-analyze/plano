@@ -38,6 +38,9 @@
   --ta-node-tl-bg: #eef4ff;
   --ta-shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.04);
   --ta-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --ta-shadow-md: 0 8px 20px rgba(16, 24, 40, 0.10);
+  --ta-shadow-lg: 0 16px 40px rgba(16, 24, 40, 0.14);
+  --ta-shadow-glow: 0 0 0 1px var(--ta-brand-border), 0 8px 24px rgba(70, 95, 255, 0.22);
 }
 
 :root.dark {
@@ -78,6 +81,9 @@
   --ta-node-tl-bg: rgba(70, 95, 255, 0.12);
   --ta-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
   --ta-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --ta-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --ta-shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55);
+  --ta-shadow-glow: 0 0 0 1px var(--ta-brand-border), 0 8px 28px rgba(91, 114, 255, 0.35);
 }
 
 @theme inline {
@@ -134,6 +140,38 @@ p {
     border: 1px solid var(--ta-border);
     border-radius: 12px;
     box-shadow: var(--ta-shadow-xs);
+  }
+
+  .ta-card-interactive {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, border-color 180ms ease;
+  }
+
+  .ta-card-interactive:hover {
+    border-color: var(--ta-border-strong);
+    box-shadow: var(--ta-shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .bg-dot-grid {
+    background-image:
+      radial-gradient(circle at 50% 42%, rgba(70, 95, 255, 0.22) 0%, transparent 58%),
+      radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+    background-size: 100% 100%, 24px 24px;
+  }
+
+  .ta-card-interactive {
+    transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
+  }
+
+  .ta-card-interactive:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--ta-shadow-md);
+    border-color: var(--ta-border-strong);
+  }
+
+  .bg-dot-grid {
+    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
 
   .ta-input {
@@ -274,4 +312,135 @@ p {
   .done-check {
     animation: none;
   }
+}
+
+/* Workspace refinement: shared spacing, controls, and readable report states. */
+.workspace-header h1 { font-size: 1.125rem; line-height: 1.35; letter-spacing: -0.02em; }
+.workspace-sidebar { position: sticky; top: 0; height: 100dvh; }
+.workspace-header { min-height: 68px; }
+.workspace-shell main { padding-bottom: 5.5rem; }
+.task-lane { min-width: 0; }
+.task-item { box-shadow: var(--ta-shadow-xs); }
+.task-delete { flex-shrink: 0; transition: color 150ms, background-color 150ms; }
+.notification-trigger:hover, .notification-menu[open] .notification-trigger { background: var(--ta-surface-subtle); }
+.notification-trigger::-webkit-details-marker, .report-summary::-webkit-details-marker { display: none; }
+.notification-panel { box-shadow: var(--ta-shadow-lg); overflow-wrap: anywhere; }
+.skip-link { position: fixed; top: -5rem; left: 1rem; z-index: 100; border-radius: .5rem; padding: .75rem 1rem; background: var(--ta-brand); color: white; }
+.skip-link:focus { top: 1rem; }
+
+.report-panel { border: 1px solid var(--ta-border); border-radius: 12px; background: var(--ta-surface); }
+.report-summary { display: flex; align-items: center; gap: .875rem; list-style: none; cursor: pointer; padding: 1.25rem 1.5rem; border-radius: 12px; }
+.report-summary:hover { background: var(--ta-surface-hover); }
+.report-chevron { transition: transform 180ms ease-out; }
+.report-panel[open] .report-chevron { transform: rotate(180deg); }
+.report-content { padding: 0 1.5rem 1.5rem; }
+.report-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding-top: 1.25rem; border-top: 1px solid var(--ta-border); }
+.report-periods { display: inline-flex; padding: .25rem; background: var(--ta-surface-subtle); border-radius: 8px; }
+.report-periods button { min-height: 34px; padding: .375rem .75rem; border-radius: 6px; font-size: .8125rem; font-weight: 500; color: var(--ta-ink-secondary); cursor: pointer; }
+.report-periods button[aria-pressed="true"] { background: var(--ta-surface); color: var(--ta-progress); box-shadow: var(--ta-shadow-xs); }
+.report-periods button:hover:not(:disabled) { color: var(--ta-brand); }
+.report-date { width: auto; min-width: 160px; }
+.ui-button { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .4rem .75rem; border-radius: 8px; font-size: .75rem; font-weight: 500; color: var(--ta-ink-secondary); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.ui-button:hover:not(:disabled) { background-color: var(--ta-surface-subtle); color: var(--ta-ink); }
+.ui-button-primary { background: var(--ta-brand); color: white; transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
+.ui-button-primary:hover:not(:disabled) { background: var(--ta-brand-hover); color: white; transform: translateY(-1px); box-shadow: var(--ta-shadow-glow); }
+.ui-button-primary:active:not(:disabled) { transform: translateY(0) scale(.98); }
+.ui-button:disabled, .report-periods button:disabled { opacity: .55; cursor: not-allowed; }
+.report-caption { margin-top: .75rem; font-size: .75rem; line-height: 1.6; color: var(--ta-ink-muted); }
+.report-empty { padding: 1.75rem 0 .5rem; font-size: .875rem; line-height: 1.65; }
+.report-empty p + p { margin-top: .25rem; color: var(--ta-ink-muted); }
+.report-conversation { max-height: 420px; overflow-y: auto; overflow-wrap: anywhere; scrollbar-gutter: stable; }
+.report-message { padding: 1.25rem 0; font-size: .875rem; line-height: 1.75; }
+.report-message + .report-message { border-top: 1px solid var(--ta-border-subtle); }
+.report-speaker { display: block; font-size: .75rem; font-weight: 600; color: var(--ta-ink-muted); margin-bottom: .375rem; }
+.report-message p { white-space: pre-wrap; max-width: 75ch; }
+.report-message-user p { color: var(--ta-ink-secondary); }
+.report-message-assistant .report-speaker { color: var(--ta-brand); }
+.report-composer { display: flex; align-items: center; gap: .625rem; border-top: 1px solid var(--ta-border); padding-top: 1rem; margin-top: .5rem; }
+.report-composer input { flex: 1; min-width: 0; height: 44px; }
+.report-error { margin-top: 1rem; background: var(--ta-blocked-wash); color: var(--ta-blocked); border-radius: 8px; padding: .75rem 1rem; font-size: .875rem; }
+.report-loading { padding: 1.5rem 0; color: var(--ta-ink-muted); font-size: .875rem; }
+.report-skeleton { height: .625rem; margin-top: .875rem; border-radius: 4px; background: var(--ta-surface-subtle); animation: report-pulse 1.5s ease-in-out infinite; }
+.report-skeleton:nth-child(3) { width: 85%; }
+.report-skeleton:last-child { width: 62%; }
+@keyframes report-pulse { 50% { opacity: .45; } }
+
+@media (max-width: 639px) {
+  .workspace-header { min-height: auto; }
+  .workspace-header > div { align-items: flex-start; }
+  .workspace-shell main { padding-top: 1.25rem; }
+  .report-summary { padding: 1rem; align-items: flex-start; }
+  .report-summary > svg { margin-top: .125rem; }
+  .report-content { padding: 0 1rem 1rem; }
+  .report-controls { gap: .625rem; }
+  .report-periods { width: 100%; }
+  .report-periods button { flex: 1; min-height: 40px; padding-inline: .5rem; }
+  .report-controls > .ui-button { flex: 1; }
+  .report-date { width: 100%; }
+  .report-composer input, .report-date { font-size: 1rem; }
+  .notification-panel { position: fixed; top: var(--notification-top, 116px); margin-top: 0; left: 1rem; right: 1rem; width: auto; max-width: none; }
+  .task-toolbar > div:first-child > div:last-child { width: 100%; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .report-chevron, .ui-button, .task-delete { transition: none; }
+  .report-skeleton { animation: none; }
+  .ta-card-interactive, .ui-button-primary { transition: none; }
+  .ta-card-interactive:hover, .ui-button-primary:hover:not(:disabled) { transform: none; }
+}
+@media (max-width: 639px) {
+  .task-filter-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .task-filter-controls > div { min-width: 0; }
+  .mobile-signout span { display: none; }
+  .mobile-signout button { min-width: 40px; padding: .5rem; }
+  .workspace-header nav a { min-height: 40px; display: inline-flex; align-items: center; }
+  .analytics-section > .ta-card > div > div:last-child { flex-wrap: wrap; }
+  .analytics-section > .ta-card button { min-height: 36px; white-space: nowrap; }
+}
+@media (max-width: 639px) {
+  .header-actions { width: 100%; gap: .25rem; justify-content: space-between; }
+  .workspace-header nav { gap: .25rem; }
+  .workspace-header nav a { padding-inline: .5rem; }
+  .notification-trigger > svg:last-child { display: none; }
+}
+
+/* Plano Ai stays available without occupying the task workspace. */
+.plano-ai { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); right: 24px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; }
+.plano-ai-launcher { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; box-shadow: none; cursor: pointer; transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.plano-ai-launcher:hover { transform: scale(1.06); }
+.plano-ai-panel { display: flex; flex-direction: column; width: min(440px, calc(100vw - 32px)); height: min(720px, calc(100dvh - 100px)); margin-bottom: 12px; border-radius: 16px; border: 1px solid var(--ta-border); background: var(--ta-surface); color: var(--ta-ink); box-shadow: var(--ta-shadow-lg); overflow: hidden; }
+.plano-ai-header { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--ta-border); }
+.plano-ai-header > div { flex: 1; }
+.plano-ai-header h2 { font-size: 1rem; font-weight: 600; }
+.plano-ai-header p, .plano-ai-caption { font-size: .75rem; line-height: 1.5; color: var(--ta-ink-muted); }
+.plano-ai-close { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; border-radius: 8px; cursor: pointer; }
+.plano-ai-close:hover { background: var(--ta-surface-subtle); }
+.plano-ai-controls { padding: .75rem 1rem; display: flex; flex-direction: column; gap: .5rem; border-bottom: 1px solid var(--ta-border); }
+.plano-ai-controls .report-periods button { flex: 1; }
+.plano-ai-log { flex: 1; min-height: 0; overflow-y: auto; padding: 1rem; overscroll-behavior: contain; overflow-wrap: anywhere; }
+.plano-ai-date { text-align: center; font-size: .75rem; color: var(--ta-ink-muted); margin-bottom: 1rem; }
+.plano-ai-welcome { padding: .75rem 0; font-size: .875rem; line-height: 1.65; }
+.plano-ai-welcome h3 { font-weight: 600; font-size: 1rem; margin-bottom: .5rem; }
+.plano-ai-welcome p { color: var(--ta-ink-secondary); }
+.plano-ai-welcome button { margin-top: 1rem; padding: .625rem .75rem; border: 1px solid var(--ta-border); border-radius: 8px; text-align: left; cursor: pointer; }
+.plano-ai-welcome button:hover { background: var(--ta-surface-subtle); }
+.plano-ai-message { font-size: .875rem; line-height: 1.7; padding: .875rem 0; }
+.plano-ai-message > span { display: block; margin-bottom: .375rem; font-size: .75rem; font-weight: 600; color: var(--ta-ink-muted); }
+.plano-ai-message p { white-space: pre-wrap; }
+.plano-ai-message-user { background: var(--ta-surface-subtle); padding: .75rem; border-radius: 10px; margin-top: .5rem; }
+.plano-ai-boxes { display: flex; flex-direction: column; gap: .625rem; }
+.plano-ai-card { border: 1px solid var(--ta-border); border-radius: 10px; padding: .625rem .75rem; background: var(--ta-surface-subtle); }
+.plano-ai-card h4 { font-size: .8125rem; font-weight: 600; margin-bottom: .375rem; }
+.plano-ai-card ul { display: flex; flex-direction: column; gap: .25rem; list-style: disc; padding-left: 1.1rem; }
+.plano-ai-card li { font-size: .8125rem; line-height: 1.45; }
+.plano-ai-note { font-size: .8125rem; color: var(--ta-ink-muted); }
+.plano-ai-footer { padding: .75rem 1rem 1rem; border-top: 1px solid var(--ta-border); }
+.plano-ai-footer .report-error { margin: 0 0 .75rem; max-height: 100px; overflow-y: auto; }
+.plano-ai-composer { display: flex; align-items: center; gap: .5rem; }
+.plano-ai-composer input { flex: 1; min-width: 0; height: 44px; }
+.workspace-shell main { padding-bottom: 88px; }
+@media (max-width: 639px) {
+  .plano-ai { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
+  .plano-ai-panel { width: calc(100vw - 24px); height: min(720px, calc(100dvh - 92px)); }
+  .plano-ai-composer input { font-size: 16px; }
+  .plano-ai-header { padding: .75rem 1rem; }
 }

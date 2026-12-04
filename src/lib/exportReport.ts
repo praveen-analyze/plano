@@ -8,7 +8,6 @@ export type TimelineBasis = "created_at" | "due_date" | "completed_at";
 const STATUS_LABEL: Record<TaskStatus, string> = {
   todo: "To do",
   in_progress: "In progress",
-  blocked: "Blocked",
   done: "Done",
 };
 

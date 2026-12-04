@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 const AVATAR_TONES = [
   "bg-[var(--ta-brand-wash)] text-[var(--ta-brand)]",
   "bg-pink-500/12 text-pink-600",
@@ -23,10 +24,12 @@ function getToneIndex(name: string): number {
 
 export default function Avatar({
   name,
+  src,
   size = "sm",
 }: {
   name: string;
-  size?: "xs" | "sm" | "md";
+  src?: string | null;
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
 }) {
   const tone = AVATAR_TONES[getToneIndex(name)];
   const sizeClass =
@@ -34,7 +37,21 @@ export default function Avatar({
       ? "h-5 w-5 text-[11px]"
       : size === "md"
         ? "h-9 w-9 text-xs"
-        : "h-7 w-7 text-[11px]";
+        : size === "lg"
+          ? "h-12 w-12 text-sm"
+          : size === "xl"
+            ? "h-20 w-20 text-2xl"
+            : "h-7 w-7 text-[11px]";
+
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={name}
+        className={`shrink-0 rounded-full object-cover border border-[var(--ta-border)] bg-[var(--ta-surface-subtle)] ${sizeClass}`}
+      />
+    );
+  }
 
   return (
     <span

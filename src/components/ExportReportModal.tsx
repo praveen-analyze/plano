@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { format, startOfMonth, subDays } from "date-fns";
+import gsap from "gsap";
 import type { Task } from "@/lib/types";
 import {
   type ExportFormat,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/exportReport";
 import SelectMenu, { type SelectOption } from "@/components/SelectMenu";
 import { AlertIcon, CloseIcon, DownloadIcon } from "@/components/Icons";
+import { prefersReducedMotion } from "@/lib/motion/prefersReducedMotion";
 
 const TIMELINE_OPTIONS: SelectOption[] = [
   { value: "created_at", label: "Created date", hint: "When tasks were added" },
@@ -34,6 +36,8 @@ function ExportModalBody({
   const [dateFrom, setDateFrom] = useState(initialDateFrom);
   const [dateTo, setDateTo] = useState(initialDateTo);
   const [reportFormat, setReportFormat] = useState<ExportFormat>("xlsx");
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleKey(e: KeyboardEvent) {
@@ -42,6 +46,12 @@ function ExportModalBody({
     document.addEventListener("keydown", handleKey);
     return () => document.removeEventListener("keydown", handleKey);
   }, [onClose]);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    gsap.fromTo(backdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power1.out" });
+    gsap.fromTo(cardRef.current, { opacity: 0, y: 8, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "power3.out" });
+  }, []);
 
   const invalidRange = Boolean(dateFrom && dateTo && dateFrom > dateTo);
 
@@ -76,6 +86,7 @@ function ExportModalBody({
 
   return (
     <div
+      ref={backdropRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="export-modal-title"
@@ -84,7 +95,7 @@ function ExportModalBody({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="ta-card w-full max-w-lg p-5 sm:p-6 space-y-5 shadow-2xl">
+      <div ref={cardRef} className="ta-card w-full max-w-lg p-5 sm:p-6 space-y-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-[var(--ta-border-subtle)]">
           <div>
             <h3 id="export-modal-title" className="text-base sm:text-lg font-semibold text-[var(--ta-ink)]">

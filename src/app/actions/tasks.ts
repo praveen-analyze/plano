@@ -7,7 +7,7 @@ import { profilesCollection, tasksCollection, type TaskDoc } from "@/lib/db";
 import type { Priority, Profile, TaskStatus } from "@/lib/types";
 import type { WithId } from "mongodb";
 
-const VALID_STATUSES: TaskStatus[] = ["todo", "in_progress", "done", "blocked"];
+const VALID_STATUSES: TaskStatus[] = ["todo", "in_progress", "done"];
 const VALID_PRIORITIES: Priority[] = ["low", "medium", "high", "urgent"];
 const MAX_TITLE_LENGTH = 200;
 const MAX_NOTE_LENGTH = 500;
@@ -142,7 +142,7 @@ export async function updateTaskStatus(taskId: string, status: TaskStatus) {
   if (!VALID_STATUSES.includes(status)) return { error: "Invalid status." };
 
   const tasks = await tasksCollection();
-  const task = await tasks.findOne({ _id: new ObjectId(taskId) });
+  const task = await tasks.findOne({ _id: new ObjectId(taskId), deleted_at: null });
   if (!task || task.team !== me.team) return { error: "Task not found." };
 
   const authError = await authorizeTaskEdit(me, task);
@@ -150,7 +150,8 @@ export async function updateTaskStatus(taskId: string, status: TaskStatus) {
 
   const completedAt = status === "done" ? task.completed_at ?? new Date() : null;
 
-  await tasks.updateOne({ _id: task._id }, { $set: { status, completed_at: completedAt } });
+  const result = await tasks.updateOne({ _id: task._id, deleted_at: null }, { $set: { status, completed_at: completedAt } });
+  if (!result.matchedCount) return { error: "This task has been deleted." };
 
   revalidatePath("/dashboard");
   return { success: true };
@@ -167,7 +168,7 @@ export async function saveTaskCompletionDetails(
   if (!ObjectId.isValid(taskId)) return { error: "Invalid task." };
 
   const tasks = await tasksCollection();
-  const task = await tasks.findOne({ _id: new ObjectId(taskId) });
+  const task = await tasks.findOne({ _id: new ObjectId(taskId), deleted_at: null });
   if (!task || task.team !== me.team) return { error: "Task not found." };
 
   const authError = await authorizeTaskEdit(me, task);
@@ -179,8 +180,8 @@ export async function saveTaskCompletionDetails(
   const trimmedNote = rawNote.trim().slice(0, MAX_NOTE_LENGTH);
   const completionNote = trimmedNote.length > 0 ? trimmedNote : null;
 
-  await tasks.updateOne(
-    { _id: task._id },
+  const result = await tasks.updateOne(
+    { _id: task._id, deleted_at: null },
     {
       $set: {
         completion_links: links,
@@ -190,5 +191,26 @@ export async function saveTaskCompletionDetails(
   );
 
   revalidatePath("/dashboard");
+  if (!result.matchedCount) return { error: "This task has been deleted." };
   return { success: true, completion_links: links, completion_note: completionNote };
+}
+
+export async function deleteTask(taskId: string) {
+  const me = await getCurrentUser();
+  if (!me || me.role === "admin") return { error: "Not authorized." };
+  if (!ObjectId.isValid(taskId)) return { error: "Invalid task." };
+  const tasks = await tasksCollection();
+  const filter = { _id: new ObjectId(taskId), team: me.team, assigned_by: new ObjectId(me.id), deleted_at: null };
+  const task = await tasks.findOne(filter);
+  if (!task) return { error: "Only the person who assigned this task can delete it, and it must still exist." };
+  const profiles = await profilesCollection();
+  const assignee = task.assigned_to ? await profiles.findOne({ _id: task.assigned_to }, { projection: { name: 1 } }) : null;
+  // Atomic soft deletion keeps the task and audit together, including on retries.
+  const result = await tasks.updateOne(filter, { $set: {
+    deleted_at: new Date(),
+    deletion: { actor_id: new ObjectId(me.id), actor_name: me.name, actor_role: me.role, assignee_name: assignee?.name ?? "Unassigned" },
+  } });
+  if (!result.modifiedCount) return { error: "This task has already been deleted." };
+  revalidatePath("/dashboard");
+  return { success: true };
 }

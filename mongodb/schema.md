@@ -42,7 +42,7 @@ The old per-profile `tl_sees_self_assigned` field has been removed — see
 | `assigned_to` | ObjectId \| null | references `profiles._id` |
 | `assigned_by` | ObjectId \| null | references `profiles._id` |
 | `is_self_assigned` | boolean | |
-| `status` | `"todo" \| "in_progress" \| "done" \| "blocked"` | |
+| `status` | `"todo" \| "in_progress" \| "done"` | |
 | `priority` | `"low" \| "medium" \| "high" \| "urgent"` | |
 | `due_date` | string \| null | `"YYYY-MM-DD"` or `"YYYY-MM-DDTHH:mm"` (from `<input type="datetime-local">`), not a Date, to avoid timezone conversion |
 | `created_at` | Date | |
@@ -90,3 +90,8 @@ Unlike Supabase, there is no Row Level Security here — all authorization
 (who can see which tasks, who can add/edit/remove team members, who can
 change a task's status) is enforced in the Server Actions and Server
 Components under `src/app/`.
+
+
+### Task deletion audit
+
+Tasks are soft-deleted atomically: deleted_at is a Date; deletion stores actor_id, actor_name, actor_role (at deletion), and assignee_name. Existing records without deleted_at are active. Active reads and edits filter deleted_at: null. The original assigner alone can delete. Team Leads can read worker deletion events; Owner/Managers can read all task-role deletion events in their own team. Audit snapshots survive profile removal. No migration can restore previously hard-deleted tasks.

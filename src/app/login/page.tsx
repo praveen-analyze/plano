@@ -5,6 +5,9 @@ import { login } from "@/app/actions/auth";
 import ThemeToggle from "@/components/ThemeToggle";
 import { AlertIcon, EyeIcon, EyeOffIcon, PlanoLogo, PlanoMark } from "@/components/Icons";
 import { StatusGlyph } from "@/components/StatusGlyph";
+import RevealText from "@/components/motion/RevealText";
+import StaggerIn from "@/components/motion/StaggerIn";
+import MagneticButton from "@/components/motion/MagneticButton";
 
 export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
@@ -35,9 +38,9 @@ export default function LoginPage() {
           </div>
 
           <div className="mb-7">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[var(--ta-ink)]">
+            <RevealText as="h1" className="block text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[var(--ta-ink)]">
               Sign In
-            </h1>
+            </RevealText>
             <p className="text-sm text-[var(--ta-ink-muted)] mt-1.5">
               Enter your Employee ID and password to continue.
             </p>
@@ -99,13 +102,15 @@ export default function LoginPage() {
               </div>
             )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="h-11 w-full rounded-lg bg-[var(--ta-brand)] text-white text-sm font-medium hover:bg-[var(--ta-brand-hover)] transition-colors disabled:opacity-60 cursor-pointer"
-            >
-              {loading ? "Signing in..." : "Sign In"}
-            </button>
+            <MagneticButton className="block w-full" strength={6}>
+              <button
+                type="submit"
+                disabled={loading}
+                className="ui-button ui-button-primary h-11 w-full text-sm disabled:opacity-60"
+              >
+                {loading ? "Signing in..." : "Sign In"}
+              </button>
+            </MagneticButton>
           </form>
 
           <p className="text-xs text-[var(--ta-ink-muted)] mt-6">
@@ -115,50 +120,42 @@ export default function LoginPage() {
       </section>
 
       {/* Right Deep Brand-Slate Showcase Panel */}
-      <section className="hidden lg:flex flex-col justify-between bg-[var(--ta-dark-panel)] text-white p-12 relative overflow-hidden">
-        <svg
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full opacity-[0.07] pointer-events-none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <pattern id="ta-grid" width="44" height="44" patternUnits="userSpaceOnUse">
-              <path d="M 44 0 L 0 0 0 44" fill="none" stroke="#98a2b3" strokeWidth="1" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#ta-grid)" />
-        </svg>
+      <section className="hidden lg:flex flex-col justify-between bg-[var(--ta-dark-panel)] bg-dot-grid text-white p-12 relative overflow-hidden">
 
         <div className="relative z-10">
           <PlanoLogo tone="on-dark" size="md" />
         </div>
 
         <div className="relative z-10 max-w-md mx-auto text-center space-y-5">
-          <PlanoMark tone="on-dark" className="h-14 w-14 mx-auto" />
-          <h2 className="text-3xl font-semibold tracking-[-0.02em] text-white">Plano</h2>
+          <div className="relative flex justify-center">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -m-6 rounded-full bg-[var(--ta-brand)]/20 blur-2xl"
+            />
+            <PlanoMark tone="on-dark" className="relative h-14 w-14 mx-auto" />
+          </div>
+          <RevealText as="h2" className="block text-3xl font-semibold tracking-[-0.02em] text-white">
+            Plano
+          </RevealText>
           <p className="text-sm leading-relaxed text-[#98a2b3]">
             Plan tasks, estimate effort, attach completion links, and monitor team workload across
             Specialists, Team Leads, and Managers.
           </p>
 
-          <div className="grid grid-cols-2 gap-3 text-left pt-2">
-            <div className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 flex items-center gap-2.5">
+          <StaggerIn className="grid grid-cols-1 xl:grid-cols-3 gap-3 text-left pt-2">
+            <div className="ta-card-interactive rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 flex items-center gap-2.5">
               <StatusGlyph status="todo" className="h-4 w-4 shrink-0" />
               <span className="text-xs font-medium text-[#e4e7ec]">Queued tasks</span>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 flex items-center gap-2.5">
+            <div className="ta-card-interactive rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 flex items-center gap-2.5">
               <StatusGlyph status="in_progress" className="h-4 w-4 shrink-0" />
               <span className="text-xs font-medium text-[#e4e7ec]">In progress</span>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 flex items-center gap-2.5">
-              <StatusGlyph status="blocked" className="h-4 w-4 shrink-0" />
-              <span className="text-xs font-medium text-[#e4e7ec]">Flagged blockers</span>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 flex items-center gap-2.5">
+            <div className="ta-card-interactive rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 flex items-center gap-2.5">
               <StatusGlyph status="done" className="h-4 w-4 shrink-0" />
               <span className="text-xs font-medium text-[#e4e7ec]">Completed work</span>
             </div>
-          </div>
+          </StaggerIn>
         </div>
 
         <div className="relative z-10 flex items-center justify-center gap-6 text-xs text-[#98a2b3] border-t border-white/10 pt-5">

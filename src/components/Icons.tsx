@@ -462,6 +462,45 @@ export function NoteIcon({ className = "h-3.5 w-3.5", ...props }: IconProps) {
   );
 }
 
+export function ProfileUserIcon({ className = "h-4 w-4", ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <circle cx="10" cy="10" r="7.5" />
+      <circle cx="10" cy="8" r="2.25" />
+      <path d="M5.75 15.2a4.6 4.6 0 0 1 8.5 0" />
+    </svg>
+  );
+}
+
+export function CameraIcon({ className = "h-4 w-4", ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h1.6l1-1.5h4.8l1 1.5H15A1.5 1.5 0 0 1 16.5 7v7A1.5 1.5 0 0 1 15 15.5H5A1.5 1.5 0 0 1 3.5 14V7Z" />
+      <circle cx="10" cy="10.25" r="2.5" />
+    </svg>
+  );
+}
+
 export function DownloadIcon({ className = "h-4 w-4", ...props }: IconProps) {
   return (
     <svg

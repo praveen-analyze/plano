@@ -34,27 +34,6 @@ export function StatusGlyph({
     );
   }
 
-  if (status === "blocked") {
-    return (
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        className={`${className} text-[var(--ta-blocked)]`}
-        aria-hidden="true"
-      >
-        <path
-          d="M8 2 14 8 8 14 2 8 8 2Z"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          fill="currentColor"
-          fillOpacity="0.14"
-        />
-        <path d="M8 5.4v3.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        <circle cx="8" cy="10.8" r="0.85" fill="currentColor" />
-      </svg>
-    );
-  }
-
   return (
     <svg
       viewBox="0 0 16 16"

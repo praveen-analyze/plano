@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { ObjectId } from "mongodb";
 import AppShell from "@/components/AppShell";
+import { getDeletedTaskActivity } from "@/app/actions/deletions";
+import ReportChat from "@/components/ReportChat";
 import TaskBoard from "@/components/TaskBoard";
 import AnalyticsPanel from "@/components/AnalyticsPanel";
 import type { Profile, Task } from "@/lib/types";
@@ -28,7 +30,7 @@ export default async function DashboardPage() {
   }
 
   const tasksColl = await tasksCollection();
-  const taskDocs = await tasksColl.find(filter).sort({ created_at: -1 }).toArray();
+  const taskDocs = await tasksColl.find({ ...filter, deleted_at: null }).sort({ created_at: -1 }).toArray();
   const tasks: Task[] = taskDocs.map((doc) => {
     const task = taskToJSON(doc);
     return {
@@ -41,7 +43,7 @@ export default async function DashboardPage() {
   const canSeeAnalytics = me.role === "tl" || me.role === "owner_manager";
   let analyticsTasks: Task[] = tasks;
   if (canSeeAnalytics && !settings.tl_sees_self_assigned) {
-    const allTeamDocs = await tasksColl.find({ team: me.team }).sort({ created_at: -1 }).toArray();
+    const allTeamDocs = await tasksColl.find({ team: me.team, deleted_at: null }).sort({ created_at: -1 }).toArray();
     analyticsTasks = allTeamDocs.map((doc) => {
       const task = taskToJSON(doc);
       return {
@@ -51,6 +53,8 @@ export default async function DashboardPage() {
       };
     });
   }
+
+  const deletionActivity = canSeeAnalytics ? await getDeletedTaskActivity() : undefined;
 
   return (
     <AppShell
@@ -63,8 +67,9 @@ export default async function DashboardPage() {
       }
       active="dashboard"
     >
+      {canSeeAnalytics && <ReportChat />}
       {canSeeAnalytics && <AnalyticsPanel tasks={analyticsTasks} teammates={teammates} />}
-      <TaskBoard me={me} teammates={teammates || []} tasks={tasks || []} />
+      <TaskBoard deletionActivity={deletionActivity} me={me} teammates={teammates || []} tasks={tasks || []} />
     </AppShell>
   );
 }

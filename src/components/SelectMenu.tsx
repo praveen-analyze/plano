@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import gsap from "gsap";
 import { CheckIcon, ChevronDownIcon } from "@/components/Icons";
+import { prefersReducedMotion } from "@/lib/motion/prefersReducedMotion";
 
 export interface SelectOption {
   value: string;
@@ -105,6 +107,12 @@ export default function SelectMenu({
       window.removeEventListener("scroll", handleScrollOrResize, true);
     };
   });
+
+  useEffect(() => {
+    if (!open || prefersReducedMotion()) return;
+    const yFrom = coords.flipUp ? 6 : -6;
+    gsap.fromTo(menuRef.current, { opacity: 0, y: yFrom }, { opacity: 1, y: 0, duration: 0.15, ease: "power2.out" });
+  }, [open, coords.flipUp]);
 
   const heightClasses =
     size === "sm"

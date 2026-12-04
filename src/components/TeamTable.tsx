@@ -113,6 +113,59 @@ function EditEmployeeForm({
             size="sm"
           />
         </div>
+
+        <div>
+          <label
+            htmlFor={`${idPrefix}-email`}
+            className="block text-xs font-medium text-[var(--ta-ink-secondary)] mb-1"
+          >
+            Email
+          </label>
+          <input
+            id={`${idPrefix}-email`}
+            name="email"
+            type="email"
+            defaultValue={profile.email}
+            maxLength={120}
+            placeholder="name@company.com"
+            className="ta-input h-9 text-base sm:text-sm"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor={`${idPrefix}-phone`}
+            className="block text-xs font-medium text-[var(--ta-ink-secondary)] mb-1"
+          >
+            Phone
+          </label>
+          <input
+            id={`${idPrefix}-phone`}
+            name="phone"
+            type="tel"
+            defaultValue={profile.phone}
+            maxLength={40}
+            placeholder="+91 98765 43210"
+            className="ta-input h-9 text-base sm:text-sm"
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label
+            htmlFor={`${idPrefix}-location`}
+            className="block text-xs font-medium text-[var(--ta-ink-secondary)] mb-1"
+          >
+            Location
+          </label>
+          <input
+            id={`${idPrefix}-location`}
+            name="location"
+            defaultValue={profile.location}
+            maxLength={100}
+            placeholder="e.g. Bengaluru, India"
+            className="ta-input h-9 text-base sm:text-sm"
+          />
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -250,13 +303,13 @@ export default function TeamTable({ team }: { team: Profile[] }) {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <Avatar name={p.name} size="md" />
+                        <Avatar name={p.name} src={p.avatar_url} size="md" />
                         <div className="min-w-0">
                           <div className="font-medium text-[var(--ta-ink)] truncate">
                             {p.name}
                           </div>
                           <div className="text-xs text-[var(--ta-ink-muted)] truncate">
-                            {p.job_title || roleLabel(p.role)}
+                            {p.email || p.job_title || roleLabel(p.role)}
                           </div>
                         </div>
                       </div>
@@ -374,7 +427,7 @@ export default function TeamTable({ team }: { team: Profile[] }) {
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <Avatar name={p.name} size="sm" />
+                      <Avatar name={p.name} src={p.avatar_url} size="sm" />
                       <div>
                         <div className="text-sm font-semibold text-[var(--ta-ink)]">
                           {p.name}

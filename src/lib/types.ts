@@ -1,5 +1,5 @@
 export type Role = "owner_manager" | "tl" | "worker" | "admin";
-export type TaskStatus = "todo" | "in_progress" | "done" | "blocked";
+export type TaskStatus = "todo" | "in_progress" | "done";
 export type Priority = "low" | "medium" | "high" | "urgent";
 export type Team = "seo" | "social_media";
 
@@ -10,6 +10,12 @@ export interface Profile {
   team: Team;
   role: Role;
   job_title: string;
+  avatar_url: string | null;
+  email: string;
+  phone: string;
+  location: string;
+  bio: string;
+  timezone: string;
   can_assign_others: boolean;
   is_admin: boolean;
 }

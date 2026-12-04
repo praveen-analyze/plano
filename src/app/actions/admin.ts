@@ -25,6 +25,9 @@ export async function createEmployee(formData: FormData) {
   const password = String(formData.get("password") || "");
   const role = String(formData.get("role") || "worker") as Role;
   const jobTitle = String(formData.get("job_title") || "").trim().slice(0, MAX_JOB_TITLE_LENGTH);
+  const email = String(formData.get("email") || "").trim().slice(0, 120);
+  const phone = String(formData.get("phone") || "").trim().slice(0, 40);
+  const location = String(formData.get("location") || "").trim().slice(0, 100);
   const isAdmin = formData.get("is_admin") === "on" || role === "admin";
   const canAssignOthers =
     role === "tl" ||
@@ -58,6 +61,11 @@ export async function createEmployee(formData: FormData) {
     team: "seo",
     role,
     job_title: jobTitle,
+    email,
+    phone,
+    location,
+    bio: "",
+    timezone: "Asia/Kolkata (IST)",
     can_assign_others: canAssignOthers,
     is_admin: isAdmin,
     created_at: new Date(),
@@ -78,6 +86,9 @@ export async function updateEmployee(formData: FormData) {
   const team = String(formData.get("team") || "seo") as Team;
   const role = String(formData.get("role") || "worker") as Role;
   const jobTitle = String(formData.get("job_title") || "").trim().slice(0, MAX_JOB_TITLE_LENGTH);
+  const email = String(formData.get("email") || "").trim().slice(0, 120);
+  const phone = String(formData.get("phone") || "").trim().slice(0, 40);
+  const location = String(formData.get("location") || "").trim().slice(0, 100);
   const isAdmin = formData.get("is_admin") === "on" || role === "admin";
   const canAssignOthers =
     role === "tl" ||
@@ -111,6 +122,9 @@ export async function updateEmployee(formData: FormData) {
         team,
         role,
         job_title: jobTitle,
+        email,
+        phone,
+        location,
         can_assign_others: canAssignOthers,
         is_admin: isAdmin,
       },
@@ -119,6 +133,7 @@ export async function updateEmployee(formData: FormData) {
 
   revalidatePath("/admin");
   revalidatePath("/dashboard");
+  revalidatePath("/profile");
   return { success: true };
 }
 

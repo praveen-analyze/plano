@@ -43,6 +43,12 @@ try {
     "Indexes created: profiles.employee_id_lower (unique), tasks.team+created_at, tasks.assigned_to"
   );
 
+  await db.collection("tasks").updateMany(
+    { status: "blocked" }, { $set: { status: "todo" } }
+  );
+
+  await db.collection("tasks").createIndex({ team: 1, "deletion.actor_role": 1, deleted_at: -1, _id: -1 }, { name: "deletion_activity" });
+
   // --- Migration: per-profile tl_sees_self_assigned -> one row per team in
   // team_settings. ---
   const profiles = db.collection("profiles");

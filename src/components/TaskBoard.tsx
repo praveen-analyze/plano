@@ -5,14 +5,19 @@ import { format, isPast, parseISO } from "date-fns";
 import type { Priority, Profile, Task, TaskStatus } from "@/lib/types";
 import {
   createTask,
+  deleteTask,
   saveTaskCompletionDetails,
   updateTaskStatus,
 } from "@/app/actions/tasks";
 import { formatEstimatedTime, roleLabel } from "@/lib/labels";
+import TaskAgeBadge from "@/components/TaskAgeBadge";
+import DeletedTasksPanel from "@/components/DeletedTasksPanel";
+import type { DeletionActivity } from "@/app/actions/deletions";
 import Avatar from "@/components/Avatar";
 import { StatusGlyph } from "@/components/StatusGlyph";
 import SelectMenu, { type SelectOption } from "@/components/SelectMenu";
 import ExportReportModal from "@/components/ExportReportModal";
+import StaggerIn from "@/components/motion/StaggerIn";
 import {
   AlertIcon,
   BoardViewIcon,
@@ -30,17 +35,15 @@ import {
   TrashIcon,
 } from "@/components/Icons";
 
-const STATUS_ORDER: TaskStatus[] = ["todo", "in_progress", "blocked", "done"];
+const STATUS_ORDER: TaskStatus[] = ["todo", "in_progress", "done"];
 const STATUS_LABEL: Record<TaskStatus, string> = {
   todo: "To do",
   in_progress: "In progress",
-  blocked: "Blocked",
   done: "Done",
 };
 const STATUS_DOT: Record<TaskStatus, string> = {
   todo: "#667085",
   in_progress: "#465fff",
-  blocked: "#f04438",
   done: "#12b76a",
 };
 
@@ -320,6 +323,45 @@ function TaskCompletionSection({
   );
 }
 
+function DeleteTaskButton({
+  task,
+  compact = false,
+}: {
+  task: Task;
+  compact?: boolean;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  return (
+    <span className="inline-flex items-center">
+      <button
+        type="button"
+        disabled={isPending}
+        aria-label={`Delete ${task.title}`}
+        title={error || `Delete ${task.title}`}
+        onClick={() => {
+          if (!window.confirm(`Delete "${task.title}"? This cannot be undone.`)) return;
+          setError(null);
+          startTransition(async () => {
+            try {
+              const result = await deleteTask(task.id);
+              if (result.error) setError(result.error);
+            } catch {
+              setError("Could not delete task. Please try again.");
+            }
+          });
+        }}
+        className={`task-delete inline-flex items-center justify-center rounded-lg text-[var(--ta-ink-muted)] hover:bg-[var(--ta-blocked-wash)] hover:text-[var(--ta-blocked)] disabled:opacity-50 cursor-pointer ${
+          compact ? "h-7 w-7" : "h-8 w-8"
+        }`}
+      >
+        <TrashIcon className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
+      </button>
+    </span>
+  );
+}
+
 function TaskStatusSelect({
   task,
   locked,
@@ -415,16 +457,19 @@ function getLockState(task: Task, me: Profile): { locked: boolean; reason?: stri
 }
 
 export default function TaskBoard({
+  deletionActivity,
   me,
   teammates,
   tasks,
 }: {
   me: Profile;
+  deletionActivity?: DeletionActivity;
   teammates: Profile[];
   tasks: Task[];
 }) {
   const isLeadOrManager = me.role === "tl" || me.role === "owner_manager";
   const [viewMode, setViewMode] = useState<"list" | "board">(isLeadOrManager ? "board" : "list");
+  const [showDeletions, setShowDeletions] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -544,11 +589,11 @@ export default function TaskBoard({
   }
 
   return (
-    <section aria-labelledby="tasks-heading" className="space-y-5">
+    <section aria-labelledby="tasks-heading" className="task-workspace space-y-4">
       {/* Toolbar */}
-      <div className="ta-card p-4 sm:p-5 space-y-4">
+      <div className="ta-card p-4 sm:p-5 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <h2 id="tasks-heading" className="text-base sm:text-lg font-semibold text-[var(--ta-ink)]">
               Task Queue
             </h2>
@@ -557,18 +602,18 @@ export default function TaskBoard({
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {tasks.length > 0 && (
               <div
                 role="group"
                 aria-label="View mode"
-                className="inline-flex rounded-xl bg-[var(--ta-surface-subtle)] p-1"
+                className="inline-flex h-9 items-center rounded-lg bg-[var(--ta-surface-subtle)] p-1"
               >
                 <button
                   type="button"
                   onClick={() => setViewMode("board")}
                   aria-pressed={viewMode === "board"}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-all cursor-pointer ${
                     viewMode === "board"
                       ? "bg-[var(--ta-surface)] text-[var(--ta-ink)] shadow-xs"
                       : "text-[var(--ta-ink-muted)] hover:text-[var(--ta-ink)]"
@@ -581,7 +626,7 @@ export default function TaskBoard({
                   type="button"
                   onClick={() => setViewMode("list")}
                   aria-pressed={viewMode === "list"}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-all cursor-pointer ${
                     viewMode === "list"
                       ? "bg-[var(--ta-surface)] text-[var(--ta-ink)] shadow-xs"
                       : "text-[var(--ta-ink-muted)] hover:text-[var(--ta-ink)]"
@@ -593,13 +638,30 @@ export default function TaskBoard({
               </div>
             )}
 
+            {isLeadOrManager && deletionActivity && (
+              <button
+                type="button"
+                aria-expanded={showDeletions}
+                aria-controls="deleted-task-activity"
+                onClick={() => setShowDeletions((value) => !value)}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer ${
+                  showDeletions
+                    ? "border-[var(--ta-brand)]/40 bg-[var(--ta-brand-wash)] text-[var(--ta-brand)]"
+                    : "border-[var(--ta-border)] bg-[var(--ta-surface)] text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)]"
+                }`}
+              >
+                <TrashIcon className="h-3.5 w-3.5" />
+                <span>Deleted tasks</span>
+                <span className="tabular-nums opacity-75">({deletionActivity.total})</span>
+              </button>
+            )}
             {!isLeadOrManager && tasks.length > 0 && (
               <button
                 type="button"
                 onClick={() => setShowExportModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ta-border)] bg-[var(--ta-surface)] px-3.5 py-2 text-xs sm:text-sm font-medium text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)] transition-colors cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--ta-border)] bg-[var(--ta-surface)] px-3 text-xs font-medium text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)] transition-colors cursor-pointer"
               >
-                <DownloadIcon className="h-4 w-4" />
+                <DownloadIcon className="h-3.5 w-3.5" />
                 <span>Export Report</span>
               </button>
             )}
@@ -610,7 +672,7 @@ export default function TaskBoard({
                 setShowForm((s) => !s);
                 setError(null);
               }}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+              className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium transition-colors cursor-pointer ${
                 showForm
                   ? "border border-[var(--ta-border)] bg-[var(--ta-surface)] text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-surface-subtle)]"
                   : "bg-[var(--ta-brand)] text-white hover:bg-[var(--ta-brand-hover)]"
@@ -618,12 +680,12 @@ export default function TaskBoard({
             >
               {showForm ? (
                 <>
-                  <CloseIcon className="h-4 w-4" />
+                  <CloseIcon className="h-3.5 w-3.5" />
                   <span>Cancel</span>
                 </>
               ) : (
                 <>
-                  <PlusIcon className="h-4 w-4" />
+                  <PlusIcon className="h-3.5 w-3.5" />
                   <span>New Task</span>
                 </>
               )}
@@ -660,7 +722,7 @@ export default function TaskBoard({
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="task-filter-controls flex flex-wrap items-center gap-2.5">
                 {isLeadOrManager && teammates.length > 0 && (
                   <div className="min-w-[185px]">
                     <label htmlFor="task-assignee-filter" className="sr-only">
@@ -733,6 +795,8 @@ export default function TaskBoard({
           </div>
         )}
       </div>
+
+      {showDeletions && deletionActivity && <DeletedTasksPanel key={String(deletionActivity.total) + (deletionActivity.items[0]?.id ?? "")} initial={deletionActivity} onClose={() => setShowDeletions(false)} />}
 
       {/* Inline Task Creator */}
       {showForm && (
@@ -952,6 +1016,7 @@ export default function TaskBoard({
                           <th className="px-6 py-4 font-medium text-right">Est. time</th>
                           <th className="px-6 py-4 font-medium text-right">Due</th>
                           <th className="px-6 py-4 font-medium">Status</th>
+                          <th className="px-6 py-4 font-medium text-right">Action</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[var(--ta-border-subtle)]">
@@ -967,10 +1032,11 @@ export default function TaskBoard({
                               }`}
                             >
                               <td className="px-6 py-4 text-[var(--ta-ink)] font-medium break-words max-w-[21rem]">
-                                <div>
+                                <div className="flex flex-wrap items-center gap-2">
                                   <span>{task.title}</span>
+                                  <TaskAgeBadge task={task} />
                                   {task.is_self_assigned && (
-                                    <span className="ml-2 inline-block rounded-full bg-[var(--ta-surface-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ta-ink-secondary)] whitespace-nowrap align-middle">
+                                    <span className="inline-block rounded-full bg-[var(--ta-surface-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ta-ink-secondary)] whitespace-nowrap">
                                       Self
                                     </span>
                                   )}
@@ -988,7 +1054,7 @@ export default function TaskBoard({
                               <td className="px-6 py-4 text-[var(--ta-ink-secondary)]">
                                 {task.assignee ? (
                                   <div className="flex items-center gap-3">
-                                    <Avatar name={task.assignee.name} size="md" />
+                                    <Avatar name={task.assignee.name} src={task.assignee.avatar_url} size="md" />
                                     <div className="min-w-0">
                                       <div className="truncate max-w-[10rem] font-medium text-[var(--ta-ink)]">
                                         {task.assignee.name}
@@ -1034,6 +1100,13 @@ export default function TaskBoard({
                                   }}
                                 />
                               </td>
+                              <td className="px-6 py-4 text-right whitespace-nowrap">
+                                {task.assigned_by === me.id ? (
+                                  <DeleteTaskButton task={task} />
+                                ) : (
+                                  <span className="text-xs text-[var(--ta-ink-muted)]">-</span>
+                                )}
+                              </td>
                             </tr>
                           );
                         })}
@@ -1054,24 +1127,28 @@ export default function TaskBoard({
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <div className="text-sm font-medium text-[var(--ta-ink)] break-words">
-                              {task.title}
+                            <div className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-[var(--ta-ink)] break-words">
+                              <span>{task.title}</span>
+                              <TaskAgeBadge task={task} />
                               {task.is_self_assigned && (
-                                <span className="ml-2 inline-block rounded-full bg-[var(--ta-surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--ta-ink-secondary)] align-middle">
+                                <span className="inline-block rounded-full bg-[var(--ta-surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--ta-ink-secondary)]">
                                   Self
                                 </span>
                               )}
                             </div>
-                            <span
-                              className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${PRIORITY_STYLE[task.priority]}`}
-                            >
-                              {PRIORITY_LABEL[task.priority]}
-                            </span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <span
+                                className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${PRIORITY_STYLE[task.priority]}`}
+                              >
+                                {PRIORITY_LABEL[task.priority]}
+                              </span>
+                              {task.assigned_by === me.id && <DeleteTaskButton task={task} compact />}
+                            </div>
                           </div>
 
                           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-[var(--ta-ink-secondary)]">
                             <span className="inline-flex items-center gap-1.5">
-                              {task.assignee && <Avatar name={task.assignee.name} size="xs" />}
+                              {task.assignee && <Avatar name={task.assignee.name} src={task.assignee.avatar_url} size="xs" />}
                               <strong className="font-medium text-[var(--ta-ink)]">
                                 {task.assignee?.name || "-"}
                               </strong>
@@ -1127,13 +1204,13 @@ export default function TaskBoard({
 
       {/* Kanban Board View */}
       {viewMode === "board" && filteredTasks.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
           {STATUS_ORDER.map((status) => {
             const items = grouped.get(status) || [];
             return (
               <div
                 key={status}
-                className="rounded-2xl bg-[var(--ta-surface-subtle)]/80 border border-[var(--ta-border)] p-3.5 space-y-3"
+                className="task-lane rounded-2xl border border-[var(--ta-border)] bg-[var(--ta-surface-subtle)]/75 p-3.5 space-y-3"
               >
                 <div className="flex items-center justify-between px-1">
                   <div className="flex items-center gap-2">
@@ -1152,7 +1229,7 @@ export default function TaskBoard({
                     No {STATUS_LABEL[status].toLowerCase()} tasks
                   </div>
                 ) : (
-                  <div className="space-y-3">
+                  <StaggerIn className="space-y-3">
                     {items.map((task) => {
                       const { locked, reason } = getLockState(task, me);
                       const overdue = isTaskOverdue(task);
@@ -1160,17 +1237,18 @@ export default function TaskBoard({
                       return (
                         <article
                           key={task.id}
-                          className={`ta-card-md p-4 space-y-3 hover:border-[var(--ta-border-strong)] transition-colors ${
+                          className={`task-item ta-card-md ta-card-interactive p-4 space-y-3 ${
                             task.id === justCreatedId ? "row-arrive" : ""
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <span
-                              className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium ${PRIORITY_STYLE[task.priority]}`}
-                            >
-                              {PRIORITY_LABEL[task.priority]}
-                            </span>
-                            <div className="flex items-center gap-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span
+                                className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium ${PRIORITY_STYLE[task.priority]}`}
+                              >
+                                {PRIORITY_LABEL[task.priority]}
+                              </span>
+                              <TaskAgeBadge task={task} />
                               {task.estimated_minutes && (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ta-surface-subtle)] px-2 py-0.5 text-[11px] font-mono tabular-nums text-[var(--ta-ink-secondary)]">
                                   <ClockIcon className="h-3 w-3" />
@@ -1183,15 +1261,16 @@ export default function TaskBoard({
                                 </span>
                               )}
                             </div>
+                            {task.assigned_by === me.id && <DeleteTaskButton task={task} compact />}
                           </div>
 
-                          <p className="text-sm font-medium text-[var(--ta-ink)] leading-snug break-words">
+                          <p className="text-sm font-semibold text-[var(--ta-ink)] leading-snug break-words">
                             {task.title}
                           </p>
 
                           <div className="flex items-center justify-between gap-2 text-xs text-[var(--ta-ink-secondary)] pt-2.5 border-t border-[var(--ta-border-subtle)]">
                             <div className="flex items-center gap-2 min-w-0">
-                              {task.assignee && <Avatar name={task.assignee.name} size="xs" />}
+                              {task.assignee && <Avatar name={task.assignee.name} src={task.assignee.avatar_url} size="xs" />}
                               <div className="min-w-0">
                                 <div className="truncate font-medium text-[var(--ta-ink)]">
                                   {task.assignee?.name || "-"}
@@ -1232,7 +1311,7 @@ export default function TaskBoard({
                         </article>
                       );
                     })}
-                  </div>
+                  </StaggerIn>
                 )}
               </div>
             );

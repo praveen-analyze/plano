@@ -21,24 +21,23 @@ import { StatusGlyph } from "@/components/StatusGlyph";
 import { ChevronDownIcon, ClockIcon, DownloadIcon, ResetIcon } from "@/components/Icons";
 import SelectMenu, { type SelectOption } from "@/components/SelectMenu";
 import ExportReportModal from "@/components/ExportReportModal";
+import StaggerIn from "@/components/motion/StaggerIn";
+import CountUp from "@/components/motion/CountUp";
 
-const STATUS_ORDER: TaskStatus[] = ["todo", "in_progress", "blocked", "done"];
+const STATUS_ORDER: TaskStatus[] = ["todo", "in_progress", "done"];
 const STATUS_LABEL: Record<TaskStatus, string> = {
   todo: "To do",
   in_progress: "In progress",
-  blocked: "Blocked",
   done: "Done",
 };
 const STATUS_COLOR: Record<TaskStatus, string> = {
   todo: "#667085",
   in_progress: "#465fff",
-  blocked: "#f04438",
   done: "#12b76a",
 };
 const STATUS_BADGE: Record<TaskStatus, string> = {
   todo: "bg-[var(--ta-todo-wash)] text-[var(--ta-todo)]",
   in_progress: "bg-[var(--ta-progress-wash)] text-[var(--ta-progress)]",
-  blocked: "bg-[var(--ta-blocked-wash)] text-[var(--ta-blocked)]",
   done: "bg-[var(--ta-done-wash)] text-[var(--ta-done)]",
 };
 
@@ -194,7 +193,6 @@ export default function AnalyticsPanel({
           name: p.name.split(" ")[0],
           todo: personTasks.filter((t) => t.status === "todo").length,
           in_progress: personTasks.filter((t) => t.status === "in_progress").length,
-          blocked: personTasks.filter((t) => t.status === "blocked").length,
           done: personTasks.filter((t) => t.status === "done").length,
         };
       });
@@ -272,9 +270,12 @@ export default function AnalyticsPanel({
   ];
 
   return (
-    <section aria-labelledby="analytics-heading" className="space-y-3">
+    <section aria-labelledby="analytics-heading" className="analytics-section space-y-3.5">
+      <h2 id="analytics-heading" className="sr-only">
+        Team overview
+      </h2>
       {/* Compact Single-Row KPI + Team Completion Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
+      <StaggerIn className="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
         {STATUS_ORDER.map((status) => {
           const count = statusCountsAll.counts.get(status) || 0;
           const mins = statusCountsAll.minutes.get(status) || 0;
@@ -287,15 +288,17 @@ export default function AnalyticsPanel({
               type="button"
               onClick={() => setStatusFilter(isSelected ? "all" : status)}
               aria-pressed={isSelected}
-              className={`ta-card px-3.5 py-3 text-left transition-colors cursor-pointer ${
+              className={`ta-card ta-card-interactive px-4 py-3.5 text-left cursor-pointer ${
                 isSelected
                   ? "border-[var(--ta-brand)] ring-2 ring-[var(--ta-brand)]/15"
-                  : "hover:border-[var(--ta-border-strong)]"
+                  : ""
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--ta-surface-subtle)]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${STATUS_BADGE[status]}`}
+                  >
                     <StatusGlyph status={status} className="h-4 w-4" />
                   </span>
                   <span className="text-xs font-medium text-[var(--ta-ink-muted)] truncate">
@@ -309,10 +312,8 @@ export default function AnalyticsPanel({
                 </span>
               </div>
 
-              <div className="mt-2 flex items-baseline justify-between gap-2">
-                <span className="text-xl sm:text-2xl font-bold tracking-tight tabular-nums text-[var(--ta-ink)]">
-                  {count}
-                </span>
+              <div className="mt-2.5 flex items-baseline justify-between gap-2">
+                <CountUp value={count} className="text-2xl font-bold tracking-tight tabular-nums text-[var(--ta-ink)]" />
                 {mins > 0 && (
                   <span className="text-[11px] font-mono tabular-nums text-[var(--ta-ink-muted)]">
                     {formatEstimatedTime(mins)}
@@ -324,7 +325,7 @@ export default function AnalyticsPanel({
         })}
 
         {/* Compact Completion Summary Card */}
-        <div className="col-span-2 sm:col-span-1 ta-card px-3.5 py-3 flex flex-col justify-between">
+        <div className="ta-card ta-card-interactive px-4 py-3.5 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-[var(--ta-ink-muted)]">Completion</span>
             <span className="rounded-full bg-[var(--ta-done-wash)] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[var(--ta-done)]">
@@ -332,10 +333,10 @@ export default function AnalyticsPanel({
             </span>
           </div>
 
-          <div className="mt-2 space-y-1.5">
+          <div className="mt-2.5 space-y-2">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-xl sm:text-2xl font-bold tracking-tight tabular-nums text-[var(--ta-ink)]">
-                {completionPct}%
+              <span className="text-2xl font-bold tracking-tight tabular-nums text-[var(--ta-ink)]">
+                <CountUp value={completionPct} />%
               </span>
               <span className="text-[11px] font-mono tabular-nums text-[var(--ta-ink-muted)]">
                 {totalEstMinutes > 0 ? formatEstimatedTime(totalEstMinutes) : `${totalInScope} tasks`}
@@ -346,21 +347,21 @@ export default function AnalyticsPanel({
               className="h-1.5 w-full rounded-full bg-[var(--ta-chart-track)] overflow-hidden"
             >
               <div
-                className="h-full rounded-full bg-[var(--ta-brand)] transition-all"
+                className="h-full rounded-full bg-[var(--ta-brand)] transition-all duration-300"
                 style={{ width: `${completionPct}%` }}
               />
             </div>
           </div>
         </div>
-      </div>
+      </StaggerIn>
 
       {/* Slim Controls Bar (Filters + Charts Expanders) */}
       <div className="ta-card px-4 py-2.5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 id="analytics-heading" className="text-sm font-semibold text-[var(--ta-ink)]">
+            <h3 className="text-sm font-semibold text-[var(--ta-ink)]">
               Analytics
-            </h2>
+            </h3>
             <span className="rounded-full bg-[var(--ta-surface-subtle)] px-2.5 py-0.5 text-xs font-medium tabular-nums text-[var(--ta-ink-secondary)]">
               {totalInScope} {totalInScope === 1 ? "task" : "tasks"}
             </span>
@@ -380,7 +381,7 @@ export default function AnalyticsPanel({
             <button
               type="button"
               onClick={() => setShowExportModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--ta-border)] bg-[var(--ta-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)] transition-colors cursor-pointer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--ta-border)] bg-[var(--ta-surface)] px-3 text-xs font-medium text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)] transition-colors cursor-pointer"
             >
               <DownloadIcon className="h-3.5 w-3.5" />
               <span>Export Report</span>
@@ -390,7 +391,7 @@ export default function AnalyticsPanel({
               type="button"
               onClick={() => setShowFilters((v) => !v)}
               aria-expanded={showFilters}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer ${
                 showFilters || hasFilters
                   ? "border-[var(--ta-brand)]/40 bg-[var(--ta-brand-wash)] text-[var(--ta-brand)]"
                   : "border-[var(--ta-border)] bg-[var(--ta-surface)] text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-surface-subtle)]"
@@ -406,7 +407,7 @@ export default function AnalyticsPanel({
               type="button"
               onClick={() => setShowCharts((v) => !v)}
               aria-expanded={showCharts}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer ${
                 showCharts
                   ? "border-[var(--ta-brand)] bg-[var(--ta-brand)] text-white"
                   : "border-[var(--ta-border)] bg-[var(--ta-surface)] text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-surface-subtle)]"
@@ -570,13 +571,6 @@ export default function AnalyticsPanel({
                         fill={STATUS_COLOR.in_progress}
                       />
                       <Bar dataKey="todo" name="To do" stackId="a" fill={STATUS_COLOR.todo} />
-                      <Bar
-                        dataKey="blocked"
-                        name="Blocked"
-                        stackId="a"
-                        fill={STATUS_COLOR.blocked}
-                        radius={[6, 6, 0, 0]}
-                      />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -616,7 +610,7 @@ export default function AnalyticsPanel({
                     className="pointer-events-none absolute inset-x-0 bottom-3 flex flex-col items-center"
                   >
                     <span className="text-3xl font-bold tabular-nums text-[var(--ta-ink)]">
-                      {completionPct}%
+                      <CountUp value={completionPct} />%
                     </span>
                     <span className="mt-1 rounded-full bg-[var(--ta-done-wash)] px-2.5 py-0.5 text-xs font-medium text-[var(--ta-done)]">
                       {doneInScope} of {totalInScope} done
@@ -649,8 +643,8 @@ export default function AnalyticsPanel({
           </div>
 
           {totalInScope > 0 && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="ta-card p-5">
+            <StaggerIn className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div className="ta-card ta-card-interactive p-5">
                 <h3 className="text-base font-semibold text-[var(--ta-ink)]">Tasks by Status</h3>
                 <p className="text-xs text-[var(--ta-ink-muted)] mt-0.5 mb-2">
                   Share of queue by current state
@@ -680,15 +674,13 @@ export default function AnalyticsPanel({
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pb-7"
                   >
-                    <span className="text-xl font-bold tabular-nums text-[var(--ta-ink)]">
-                      {totalInScope}
-                    </span>
+                    <CountUp value={totalInScope} className="text-xl font-bold tabular-nums text-[var(--ta-ink)]" />
                     <span className="text-[11px] text-[var(--ta-ink-muted)]">Tasks</span>
                   </div>
                 </div>
               </div>
 
-              <div className="ta-card p-5">
+              <div className="ta-card ta-card-interactive p-5">
                 <h3 className="text-base font-semibold text-[var(--ta-ink)]">Tasks by Priority</h3>
                 <p className="text-xs text-[var(--ta-ink-muted)] mt-0.5 mb-2">
                   Urgency distribution across active tasks
@@ -731,7 +723,7 @@ export default function AnalyticsPanel({
                 </div>
               </div>
 
-              <div className="ta-card p-5">
+              <div className="ta-card ta-card-interactive p-5">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-base font-semibold text-[var(--ta-ink)]">Who Completed What</h3>
                   <span className="inline-flex items-center gap-1 text-xs text-[var(--ta-ink-muted)]">
@@ -747,7 +739,7 @@ export default function AnalyticsPanel({
                       <div key={profile.id} className="py-2.5 first:pt-0.5 last:pb-0.5 space-y-1">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
-                            <Avatar name={profile.name} size="xs" />
+                            <Avatar name={profile.name} src={profile.avatar_url} size="xs" />
                             <div className="min-w-0">
                               <div className="text-xs font-medium text-[var(--ta-ink)] truncate">
                                 {profile.name}
@@ -785,7 +777,7 @@ export default function AnalyticsPanel({
                   )}
                 </div>
               </div>
-            </div>
+            </StaggerIn>
           )}
         </div>
       )}

@@ -169,7 +169,57 @@ export default function AdminForm() {
               </datalist>
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
+              <label
+                htmlFor="new-user-email"
+                className="block text-xs font-medium text-[var(--ta-ink-secondary)] mb-1.5"
+              >
+                Email address (optional)
+              </label>
+              <input
+                id="new-user-email"
+                name="email"
+                type="email"
+                maxLength={120}
+                placeholder="e.g. priya@company.com"
+                className="ta-input text-base sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="new-user-phone"
+                className="block text-xs font-medium text-[var(--ta-ink-secondary)] mb-1.5"
+              >
+                Phone (optional)
+              </label>
+              <input
+                id="new-user-phone"
+                name="phone"
+                type="tel"
+                maxLength={40}
+                placeholder="e.g. +91 98765 43210"
+                className="ta-input text-base sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="new-user-location"
+                className="block text-xs font-medium text-[var(--ta-ink-secondary)] mb-1.5"
+              >
+                Location (optional)
+              </label>
+              <input
+                id="new-user-location"
+                name="location"
+                maxLength={100}
+                placeholder="e.g. Bengaluru, India"
+                className="ta-input text-base sm:text-sm"
+              />
+            </div>
+
+            <div>
               <label
                 htmlFor="new-user-password"
                 className="block text-xs font-medium text-[var(--ta-ink-secondary)] mb-1.5"

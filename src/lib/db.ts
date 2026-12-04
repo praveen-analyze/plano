@@ -10,10 +10,17 @@ export interface ProfileDoc {
   employee_id: string;
   employee_id_lower: string;
   password_hash: string;
+  notifications_seen_at?: Date;
   name: string;
   team: Team;
   role: Role;
   job_title?: string;
+  avatar_url?: string | null;
+  email?: string;
+  phone?: string;
+  location?: string;
+  bio?: string;
+  timezone?: string;
   can_assign_others?: boolean;
   is_admin: boolean;
   created_at: Date;
@@ -26,7 +33,7 @@ export interface TaskDoc {
   assigned_to: ObjectId | null;
   assigned_by: ObjectId | null;
   is_self_assigned: boolean;
-  status: TaskStatus;
+  status: TaskStatus | "blocked";
   priority: Priority;
   due_date: string | null;
   estimated_minutes?: number | null;
@@ -34,6 +41,8 @@ export interface TaskDoc {
   completion_note?: string | null;
   created_at: Date;
   completed_at: Date | null;
+  deleted_at?: Date | null;
+  deletion?: { actor_id: ObjectId; actor_name: string; actor_role: Role; assignee_name: string };
 }
 
 export interface TeamSettingsDoc {
@@ -82,6 +91,12 @@ export function profileToJSON(doc: WithId<ProfileDoc>): Profile {
     team: doc.team,
     role: doc.role,
     job_title: doc.job_title?.trim() ?? "",
+    avatar_url: typeof doc.avatar_url === "string" && doc.avatar_url.length > 0 ? doc.avatar_url : null,
+    email: doc.email?.trim() ?? "",
+    phone: doc.phone?.trim() ?? "",
+    location: doc.location?.trim() ?? "",
+    bio: doc.bio?.trim() ?? "",
+    timezone: doc.timezone?.trim() ?? "Asia/Kolkata (IST)",
     can_assign_others: doc.can_assign_others ?? defaultAssign,
     is_admin: doc.is_admin,
   };
@@ -95,7 +110,7 @@ export function taskToJSON(doc: WithId<TaskDoc>): Task {
     assigned_to: doc.assigned_to ? doc.assigned_to.toString() : null,
     assigned_by: doc.assigned_by ? doc.assigned_by.toString() : null,
     is_self_assigned: doc.is_self_assigned,
-    status: doc.status,
+    status: doc.status === "blocked" ? "todo" : doc.status,
     priority: doc.priority,
     due_date: doc.due_date,
     estimated_minutes:

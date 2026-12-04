@@ -79,3 +79,15 @@ created.
 This is deliberately just the SEO team for now. Once this is working well for
 real use, the same structure extends to add the Social Media team, the
 strategist tag levels, and the per-team visibility toggle we designed.
+
+## Report assistant and task updates
+
+Set GROQ_API_KEY in .env.local (or your deployment server environment), optionally set GROQ_MODEL (default openai/gpt-oss-120b), and restart the app. Never use a NEXT_PUBLIC_ prefix for the key. The integration uses the [Groq Chat Completions API](https://console.groq.com/docs/api-reference).
+
+Team Leads and Owner/Managers can open **Plano Ai** on the dashboard, choose Today, Yesterday, or a custom date, then ask follow-up questions. Reports use India time and the signed-in user's team; TL reports respect the self-assignment visibility setting. Task names, assignee names, dates, and completion notes are sent to Groq. Reports distinguish creation/completion activity on the date from current outstanding work. The existing database does not retain full historical status, deleted tasks, or earlier completions of reopened tasks. The bottom-right chatbox summarizes every visible task by person, including previously completed tasks, and flags overdue work using India time. Its prompt is maintained in src/lib/report-context.ts. You can ask a question before generating a summary. Each conversation supports ten answers; generate a new report to reset. Reports exceeding 500 relevant tasks return an explicit size error.
+
+Tasks now have To do, In progress, and Done statuses. Legacy Blocked records display as To do immediately; running node scripts/init-db.mjs also migrates their stored status. In-progress tasks show **Old** only when created more than seven days ago, otherwise **New**. Only the original assigner can delete a task (including self-assigned tasks), enforced on the server.
+
+The notification bell shows unread assignments: workers see their own assignments, leads/managers see their team's assignments. Self assignments are excluded. The dropdown shows the latest 50; its badge counts all unread assignments. Mark all read persists per user. Visible pages refresh notifications every minute. Deleted tasks disappear from this assignment feed. Deletions now retain the task with a deleted_at timestamp and an atomic actor/assignee snapshot. The Deleted tasks button beside Task Queue shows worker deletions to Team Leads, and worker/TL/manager deletions to Managers within the same team. Earlier permanently deleted tasks are unavailable. Deleted records are excluded from the board, analytics, exports and Plano Ai.
+
+Validation: node --test scripts/features.test.mjs, node node_modules/typescript/bin/tsc --noEmit --incremental false, and npm run lint.
