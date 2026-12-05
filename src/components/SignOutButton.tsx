@@ -11,7 +11,7 @@ export default function SignOutButton({ compact = false }: { compact?: boolean }
       type="submit"
       disabled={pending}
       aria-label="Sign out"
-      className={`inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--ta-blocked)] font-semibold text-white transition-colors hover:brightness-90 disabled:opacity-70 disabled:cursor-wait cursor-pointer ${
+      className={`inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--ta-blocked-border)] bg-[var(--ta-blocked-wash)] font-semibold text-[var(--ta-blocked)] transition-colors hover:border-[var(--ta-blocked)] disabled:opacity-70 disabled:cursor-wait cursor-pointer ${
         compact ? "min-h-10 gap-1 whitespace-nowrap px-2.5 py-1.5 text-xs" : "w-full px-3 py-2 text-xs"
       }`}
     >

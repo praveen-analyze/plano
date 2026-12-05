@@ -7,9 +7,6 @@ import { PlanoMark } from "@/components/Icons";
 export default function PageSkeleton() {
   return (
     <div className="relative min-h-screen flex flex-col lg:flex-row bg-[var(--ta-canvas)]" role="status" aria-label="Loading">
-      <div className="nav-progress fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden bg-[var(--ta-brand-wash)]" aria-hidden="true">
-        <div className="nav-progress-bar h-full w-1/3 rounded-full bg-[var(--ta-brand)]" />
-      </div>
       {/* Appears only if the page is slow (see .nav-overlay delay), so quick navigations never flash. */}
       <div className="nav-overlay fixed inset-0 z-40 grid place-items-center bg-[var(--ta-canvas)]/75 backdrop-blur-[2px]" aria-hidden="true">
         <div className="plano-loader">
