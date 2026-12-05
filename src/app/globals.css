@@ -296,6 +296,8 @@ p {
 .report-skeleton { height: .625rem; margin-top: .875rem; border-radius: 4px; background: var(--ta-surface-subtle); animation: report-pulse 1.5s ease-in-out infinite; }
 .report-skeleton:nth-child(3) { width: 85%; }
 .report-skeleton:last-child { width: 62%; }
+@keyframes nav-progress-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.nav-progress-bar { animation: nav-progress-slide 1.1s ease-in-out infinite; }
 @keyframes report-pulse { 50% { opacity: .45; } }
 
 @media (max-width: 639px) {
@@ -306,7 +308,7 @@ p {
 }
 @media (prefers-reduced-motion: reduce) {
   .ui-button, .task-delete { transition: none; }
-  .report-skeleton { animation: none; }
+  .report-skeleton, .nav-progress-bar { animation: none; }
   .ta-card-interactive, .ui-button-primary { transition: none; }
   .ta-card-interactive:hover, .ui-button-primary:hover:not(:disabled) { transform: none; }
 }

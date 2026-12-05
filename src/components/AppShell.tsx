@@ -5,12 +5,13 @@ import { logout } from "@/app/actions/auth";
 import { roleLabel, teamLabel } from "@/lib/labels";
 import Avatar from "@/components/Avatar";
 import ChatNavBadge from "@/components/ChatNavBadge";
+import NavLink from "@/components/NavLink";
 import NotificationMenu from "@/components/NotificationMenu";
+import SignOutButton from "@/components/SignOutButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import RevealText from "@/components/motion/RevealText";
 import {
   ChatNavIcon,
-  LogoutIcon,
   PlanoLogo,
   PlanoMark,
   ProfileUserIcon,
@@ -51,10 +52,8 @@ export default function AppShell({
             </div>
             <nav aria-label="Workspace navigation" className="space-y-1">
               {showDashboardLink && (
-                <Link
-                  href="/dashboard"
-                  aria-current={active === "dashboard" ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                <NavLink
+                  href="/dashboard" current={active === "dashboard"} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                     active === "dashboard"
                       ? "bg-[var(--ta-brand-wash)] text-[var(--ta-brand)] font-semibold"
                       : "text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-canvas)] hover:text-[var(--ta-ink)]"
@@ -62,14 +61,12 @@ export default function AppShell({
                 >
                   <TasksNavIcon className="h-[18px] w-[18px] shrink-0" />
                   <span>Dashboard</span>
-                </Link>
+                </NavLink>
               )}
 
               {showChatLink && (
-                <Link
-                  href="/chat"
-                  aria-current={active === "chat" ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                <NavLink
+                  href="/chat" current={active === "chat"} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                     active === "chat"
                       ? "bg-[var(--ta-brand-wash)] text-[var(--ta-brand)] font-semibold"
                       : "text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-canvas)] hover:text-[var(--ta-ink)]"
@@ -78,14 +75,12 @@ export default function AppShell({
                   <ChatNavIcon className="h-[18px] w-[18px] shrink-0" />
                   <span>Team Chat</span>
                   <span className="ml-auto"><ChatNavBadge me={me} /></span>
-                </Link>
+                </NavLink>
               )}
 
               {showAdminLink && (
-                <Link
-                  href="/admin"
-                  aria-current={active === "admin" ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                <NavLink
+                  href="/admin" current={active === "admin"} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                     active === "admin"
                       ? "bg-[var(--ta-brand-wash)] text-[var(--ta-brand)] font-semibold"
                       : "text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-canvas)] hover:text-[var(--ta-ink)]"
@@ -93,13 +88,11 @@ export default function AppShell({
                 >
                   <UsersNavIcon className="h-[18px] w-[18px] shrink-0" />
                   <span>Team Admin</span>
-                </Link>
+                </NavLink>
               )}
 
-              <Link
-                href="/profile"
-                aria-current={active === "profile" ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+              <NavLink
+                href="/profile" current={active === "profile"} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                   active === "profile"
                     ? "bg-[var(--ta-brand-wash)] text-[var(--ta-brand)] font-semibold"
                     : "text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-canvas)] hover:text-[var(--ta-ink)]"
@@ -107,7 +100,7 @@ export default function AppShell({
               >
                 <ProfileUserIcon className="h-[18px] w-[18px] shrink-0" />
                 <span>User Profile</span>
-              </Link>
+              </NavLink>
             </nav>
           </div>
         </div>
@@ -131,13 +124,7 @@ export default function AppShell({
           </Link>
 
           <form action={logout}>
-            <button
-              type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--ta-border)] bg-[var(--ta-surface)] px-3 py-2 text-xs font-semibold text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-canvas)] hover:text-[var(--ta-ink)] transition-colors cursor-pointer"
-            >
-              <LogoutIcon className="h-3.5 w-3.5" />
-              <span>Sign out</span>
-            </button>
+            <SignOutButton />
           </form>
         </div>
       </aside>
@@ -164,23 +151,19 @@ export default function AppShell({
             <div className="header-actions flex flex-wrap items-center gap-2.5">
               <nav aria-label="Mobile navigation" className="flex flex-wrap lg:hidden items-center gap-1.5">
                 {showDashboardLink && (
-                  <Link
-                    href="/dashboard"
-                    aria-current={active === "dashboard" ? "page" : undefined}
-                    className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                  <NavLink
+                    href="/dashboard" current={active === "dashboard"} className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                       active === "dashboard"
                         ? "bg-[var(--ta-brand-wash)] text-[var(--ta-brand)]"
                         : "text-[var(--ta-ink-secondary)] border border-[var(--ta-border)]"
                     }`}
                   >
                     Dashboard
-                  </Link>
+                  </NavLink>
                 )}
                 {showChatLink && (
-                  <Link
-                    href="/chat"
-                    aria-current={active === "chat" ? "page" : undefined}
-                    className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                  <NavLink
+                    href="/chat" current={active === "chat"} className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                       active === "chat"
                         ? "bg-[var(--ta-brand-wash)] text-[var(--ta-brand)]"
                         : "text-[var(--ta-ink-secondary)] border border-[var(--ta-border)]"
@@ -190,32 +173,28 @@ export default function AppShell({
                       Chat
                       <ChatNavBadge me={me} />
                     </span>
-                  </Link>
+                  </NavLink>
                 )}
                 {showAdminLink && (
-                  <Link
-                    href="/admin"
-                    aria-current={active === "admin" ? "page" : undefined}
-                    className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                  <NavLink
+                    href="/admin" current={active === "admin"} className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                       active === "admin"
                         ? "bg-[var(--ta-brand-wash)] text-[var(--ta-brand)]"
                         : "text-[var(--ta-ink-secondary)] border border-[var(--ta-border)]"
                     }`}
                   >
                     Admin
-                  </Link>
+                  </NavLink>
                 )}
-                <Link
-                  href="/profile"
-                  aria-current={active === "profile" ? "page" : undefined}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                <NavLink
+                  href="/profile" current={active === "profile"} className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                     active === "profile"
                       ? "bg-[var(--ta-brand-wash)] text-[var(--ta-brand)]"
                       : "text-[var(--ta-ink-secondary)] border border-[var(--ta-border)]"
                   }`}
                 >
                   Profile
-                </Link>
+                </NavLink>
               </nav>
 
               <span className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--ta-border)] bg-[var(--ta-canvas)] px-3 text-xs font-medium text-[var(--ta-ink-secondary)]">
@@ -240,14 +219,7 @@ export default function AppShell({
               </Link>
 
               <form action={logout} className="mobile-signout lg:hidden">
-                <button
-                  type="submit"
-                  aria-label="Sign out"
-                  className="inline-flex min-h-10 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[var(--ta-border)] bg-[var(--ta-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-canvas)] cursor-pointer"
-                >
-                  <LogoutIcon className="h-3.5 w-3.5" />
-                  <span>Sign out</span>
-                </button>
+                <SignOutButton compact />
               </form>
             </div>
           </div>
