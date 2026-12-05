@@ -110,6 +110,10 @@ export async function createTask(formData: FormData) {
   if (assignee.role === "admin") {
     return { error: "Tasks can't be assigned to an Admin account." };
   }
+  // Delegation only flows sideways or down: an employee can hand work to peers, never up.
+  if (me.role === "worker" && assignee.role !== "worker") {
+    return { error: "Employees can only assign tasks to themselves or other employees." };
+  }
 
   const isSelfAssigned = assignedTo === me.id;
 

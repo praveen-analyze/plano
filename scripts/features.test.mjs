@@ -520,3 +520,22 @@ test("ranking periods start at IST midnight: Monday, the 1st, and Jan 1", () => 
   assert.equal(new Date(istPeriodStart("month", now)).toISOString(), "2026-11-30T18:30:00.000Z"); // 12-01 00:00 IST
   assert.equal(new Date(istPeriodStart("year", now)).toISOString(), "2025-12-31T18:30:00.000Z"); // 01-01 00:00 IST
 });
+
+test("employees can assign to peers but never up to a Team Lead or Manager", async () => {
+  const peer = new ObjectId(), lead = new ObjectId();
+  const roleById = { [peer]: "worker", [lead]: "tl" };
+  let inserted = 0;
+  const api = load("src/app/actions/tasks.ts", {
+    "next/cache": { revalidatePath: () => {} }, mongodb: { ObjectId },
+    "@/lib/auth": { getCurrentUser: async () => ({ id: mine.toString(), team: "seo", role: "worker", can_assign_others: true }) },
+    "@/lib/db": {
+      profilesCollection: async () => ({ findOne: async f => ({ _id: f._id, team: "seo", role: roleById[f._id] }) }),
+      tasksCollection: async () => ({ insertOne: async () => { inserted++; return { insertedId: new ObjectId() }; } }),
+    },
+  });
+  const form = id => { const f = new FormData(); f.set("title", "Task"); f.set("assigned_to", id.toString()); return f; };
+  assert.ok((await api.createTask(form(lead))).error);
+  assert.equal(inserted, 0);
+  assert.ok((await api.createTask(form(peer))).success);
+  assert.equal(inserted, 1);
+});

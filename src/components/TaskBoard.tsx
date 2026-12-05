@@ -507,12 +507,14 @@ export default function TaskBoard({
 
   const assignTargetOptions: SelectOption[] = useMemo(
     () =>
-      teammates.map((t) => ({
+      teammates
+        .filter((t) => me.role !== "worker" || t.role === "worker")
+        .map((t) => ({
         value: t.id,
         label: `${t.name}${t.id === me.id ? " (myself)" : ""}`,
         hint: t.job_title || roleLabel(t.role),
       })),
-    [teammates, me.id]
+    [teammates, me.id, me.role]
   );
 
   const statusTotals = useMemo(() => {
