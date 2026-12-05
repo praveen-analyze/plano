@@ -19,15 +19,21 @@ export const PLANO_AI_PROMPT = [
   "If visibility_limited is true, say 'visible tasks' and never imply that a person's zero visible tasks proves they have no assigned work. Unknown/deleted assignees are grouped separately. Never merge different people just because their names match.",
 ].join("\n");
 
+// Epoch ms a due_date falls due: date-only means end of that day in IST, and a
+// datetime without an offset is read as IST. NaN if it can't be parsed.
+export function dueAt(raw: string): number {
+  const local = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw + "T23:59:59.999+05:30"
+    : /(?:Z|[+-]\d{2}:\d{2})$/.test(raw) ? raw : raw + "+05:30";
+  return +new Date(local);
+}
+
 export function deadlineState(task: Task, now: Date) {
   if (task.status === "done") return "completed";
   if (!task.due_date) return "no_deadline";
   const raw = task.due_date;
-  const local = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw + "T23:59:59.999+05:30"
-    : /(?:Z|[+-]\d{2}:\d{2})$/.test(raw) ? raw : raw + "+05:30";
-  const due = new Date(local);
-  if (!Number.isFinite(+due)) return "unknown_deadline";
-  if (+due < +now) return "overdue";
+  const due = dueAt(raw);
+  if (!Number.isFinite(due)) return "unknown_deadline";
+  if (due < +now) return "overdue";
   const indiaDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(now);
   return raw.slice(0, 10) === indiaDate ? "due_today" : "upcoming";
 }

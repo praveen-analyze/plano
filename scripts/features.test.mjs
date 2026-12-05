@@ -16,6 +16,7 @@ function load(file, deps, globals = {}) {
   vm.runInNewContext(code, {
     exports, require: name => {
       if (name === "@/lib/report-context") return load("src/lib/report-context.ts", {});
+      if (name === "@/lib/attendance") return load("src/lib/attendance.ts", {});
       if (name === "@/lib/mentions") return load("src/lib/mentions.ts", {});
       if (name === "@/lib/chat-unread") return load("src/lib/chat-unread.ts", deps);
       if (!(name in deps)) throw new Error("Unexpected import: " + name);
@@ -470,4 +471,52 @@ test("getConversations reports unread counts per conversation and for the team c
   const result = await api.getConversations();
   assert.equal(result.teamUnreadCount, 2);
   assert.equal(result.conversations[0].unread_count, 3);
+});
+
+test("check-in is once per day, check-out needs a check-in, and admins are refused", async () => {
+  function makeApi(role, existing) {
+    const calls = { upserts: 0, checkouts: 0 };
+    const api = load("src/app/actions/attendance.ts", {
+      "next/cache": { revalidatePath: () => {} }, mongodb: { ObjectId },
+      "@/lib/auth": { getCurrentUser: async () => (role ? { id: mine.toString(), team: "seo", role } : null) },
+      "@/lib/db": { attendanceCollection: async () => ({
+        updateOne: async (filter, update, options) => {
+          if (options && options.upsert) calls.upserts++; else calls.checkouts++;
+          assert.equal(filter.date, new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date()));
+        },
+        findOne: async () => existing,
+      }) },
+    });
+    return { api, calls };
+  }
+  const row = { check_in: new Date(), check_out: null };
+  for (const role of [null, "admin"]) {
+    const { api, calls } = makeApi(role, null);
+    assert.ok((await api.checkIn()).error);
+    assert.ok((await api.checkOut()).error);
+    assert.equal(calls.upserts + calls.checkouts, 0);
+  }
+  const first = makeApi("worker", row);
+  assert.ok((await first.api.checkIn()).success);
+  assert.equal(first.calls.upserts, 1);
+
+  const noCheckIn = makeApi("worker", null);
+  assert.ok((await noCheckIn.api.checkOut()).error, "must check in before checking out");
+  assert.equal(noCheckIn.calls.checkouts, 0);
+
+  const done = makeApi("worker", { ...row, check_out: new Date() });
+  assert.ok((await done.api.checkOut()).error, "only one check-out per day");
+
+  const ok = makeApi("tl", row);
+  assert.ok((await ok.api.checkOut()).success);
+  assert.equal(ok.calls.checkouts, 1);
+});
+
+test("ranking periods start at IST midnight: Monday, the 1st, and Jan 1", () => {
+  const { istPeriodStart } = load("src/lib/attendance.ts", {});
+  // Fri 2026-12-04 20:00 UTC is already Sat 2026-12-05 01:30 IST.
+  const now = Date.parse("2026-12-04T20:00:00Z");
+  assert.equal(new Date(istPeriodStart("week", now)).toISOString(), "2026-11-29T18:30:00.000Z"); // Mon 11-30 00:00 IST
+  assert.equal(new Date(istPeriodStart("month", now)).toISOString(), "2026-11-30T18:30:00.000Z"); // 12-01 00:00 IST
+  assert.equal(new Date(istPeriodStart("year", now)).toISOString(), "2025-12-31T18:30:00.000Z"); // 01-01 00:00 IST
 });

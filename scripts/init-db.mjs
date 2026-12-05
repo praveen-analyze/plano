@@ -52,6 +52,10 @@ try {
   await db.collection("profiles").createIndex({ team: 1, role: 1 }, { name: "team_role" });
   await db.collection("tasks").createIndex({ team: 1, deleted_at: 1, assigned_to: 1, created_at: -1 }, { name: "team_visible_tasks" });
 
+  // Attendance: one check-in row per person per IST day (also the double-tap guard).
+  await db.collection("attendance").createIndex({ user_id: 1, date: 1 }, { unique: true, name: "user_date_unique" });
+  await db.collection("attendance").createIndex({ team: 1, date: 1 }, { name: "team_date" });
+
   // Team chat: conversation lists, message threads, and unread counts.
   await db.collection("chat_conversations").createIndex({ team: 1, member_ids: 1, last_message_at: -1 }, { name: "team_member_recent" });
   await db.collection("chat_messages").createIndex({ conversation_id: 1, created_at: -1 }, { name: "conversation_recent" });

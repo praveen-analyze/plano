@@ -78,3 +78,12 @@ export interface ChatMessage {
   // Once true, text is cleared server-side; the UI shows a "message deleted" placeholder.
   deleted: boolean;
 }
+
+// One row per person per IST calendar day.
+export interface AttendanceRecord {
+  user_id: string;
+  // "YYYY-MM-DD" in Asia/Kolkata
+  date: string;
+  check_in: string;
+  check_out: string | null;
+}

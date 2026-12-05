@@ -4,6 +4,7 @@
 import { ObjectId, type Collection, type WithId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
 import type {
+  AttendanceRecord,
   ChatConversation,
   ChatConversationKind,
   ChatMessage,
@@ -98,6 +99,15 @@ export interface ChatReadDoc {
   last_read_at: Date;
 }
 
+export interface AttendanceDoc {
+  _id?: ObjectId;
+  team: Team;
+  user_id: ObjectId;
+  date: string;
+  check_in: Date;
+  check_out: Date | null;
+}
+
 const DEFAULT_TEAM_SETTINGS: Omit<TeamSettingsDoc, "_id"> = {
   tl_sees_self_assigned: true,
   workers_can_assign_others: false,
@@ -131,6 +141,11 @@ export async function chatMessagesCollection(): Promise<Collection<ChatMessageDo
 export async function chatReadsCollection(): Promise<Collection<ChatReadDoc>> {
   const db = await getDb();
   return db.collection<ChatReadDoc>("chat_reads");
+}
+
+export async function attendanceCollection(): Promise<Collection<AttendanceDoc>> {
+  const db = await getDb();
+  return db.collection<AttendanceDoc>("attendance");
 }
 
 export async function getTeamSettings(team: Team): Promise<TeamSettings> {
@@ -213,5 +228,14 @@ export function chatMessageToJSON(doc: WithId<ChatMessageDoc>): ChatMessage {
     created_at: doc.created_at.toISOString(),
     edited: Boolean(doc.edited_at),
     deleted,
+  };
+}
+
+export function attendanceToJSON(doc: WithId<AttendanceDoc>): AttendanceRecord {
+  return {
+    user_id: doc.user_id.toString(),
+    date: doc.date,
+    check_in: doc.check_in.toISOString(),
+    check_out: doc.check_out ? doc.check_out.toISOString() : null,
   };
 }
