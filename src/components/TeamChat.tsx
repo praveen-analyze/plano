@@ -606,7 +606,7 @@ export default function TeamChat({
   const canDeleteGroup = canManageMembers;
 
   return (
-    <div className="ta-card overflow-hidden grid grid-cols-1 lg:grid-cols-[280px_1fr] h-[min(70dvh,560px)] sm:h-[min(75dvh,640px)] lg:h-[min(78dvh,720px)] min-h-[420px]">
+    <div className="chat-workspace ta-card overflow-hidden grid grid-cols-1 lg:grid-cols-[280px_1fr] h-[min(70dvh,560px)] sm:h-[min(75dvh,640px)] lg:h-[min(78dvh,720px)] min-h-[420px]">
       {/* Conversation list */}
       <aside
         className={`border-[var(--ta-border)] lg:border-r flex flex-col min-h-0 ${

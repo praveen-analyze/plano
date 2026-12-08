@@ -10,6 +10,7 @@ import AttendanceCard from "@/components/AttendanceCard";
 import TopPerformers from "@/components/TopPerformers";
 import { istDateKey } from "@/lib/attendance";
 import { attendanceCollection, attendanceToJSON, getTeamSettings, profileToJSON, profilesCollection, taskToJSON, tasksCollection } from "@/lib/db";
+import { getTaskBoardFilter } from "@/lib/task-visibility";
 
 export default async function DashboardPage() {
   const me = await getCurrentUser();
@@ -28,13 +29,7 @@ export default async function DashboardPage() {
     getTeamSettings(me.team),
   ]);
 
-  const filter: { team: Profile["team"]; assigned_to?: ObjectId; is_self_assigned?: { $ne: true } } =
-    { team: me.team };
-  if (me.role === "worker") {
-    filter.assigned_to = new ObjectId(me.id);
-  } else if (!settings.tl_sees_self_assigned) {
-    filter.is_self_assigned = { $ne: true };
-  }
+  const filter = getTaskBoardFilter(me, settings.tl_sees_self_assigned);
 
   const needsAllTeamTasks = canSeeAnalytics && !settings.tl_sees_self_assigned;
 
@@ -74,7 +69,7 @@ export default async function DashboardPage() {
       title="Dashboard"
       subtitle={
         me.role === "worker"
-          ? "Your assigned tasks, deadlines, and completion updates"
+          ? "Tasks assigned to you and by you, with progress and completion updates"
           : "Team workload analytics, charts, and Kanban task queue"
       }
       active="dashboard"

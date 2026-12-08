@@ -91,6 +91,11 @@ Unlike Supabase, there is no Row Level Security here — all authorization
 change a task's status) is enforced in the Server Actions and Server
 Components under `src/app/`.
 
+On the dashboard, Employees can see tasks assigned to them and tasks they
+assigned to teammates, so they can track delegated work through completion.
+The assignee alone can update an Employee task's status; its assigner can view
+the status and delete the task they created.
+
 
 ### Task deletion audit
 

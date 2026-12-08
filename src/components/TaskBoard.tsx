@@ -439,6 +439,12 @@ function TaskStatusSelect({
 }
 
 function getLockState(task: Task, me: Profile): { locked: boolean; reason?: string } {
+  if (me.role === "worker" && task.assigned_to !== me.id) {
+    return {
+      locked: true,
+      reason: "Only the assignee can update this task.",
+    };
+  }
   if (me.role === "tl" && task.is_self_assigned && task.assignee?.role === "worker") {
     return {
       locked: true,
@@ -481,6 +487,7 @@ export default function TaskBoard({
   const [estimateUnit, setEstimateUnit] = useState<"hours" | "minutes">("hours");
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [assignmentFilter, setAssignmentFilter] = useState<"all" | "assigned_to_me" | "assigned_by_me">("all");
   const [assigneeFilter, setAssigneeFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | TaskStatus>("all");
   const [priorityFilter, setPriorityFilter] = useState<"all" | Priority>("all");
@@ -501,6 +508,15 @@ export default function TaskBoard({
     () => [
       { value: "all", label: "All priorities" },
       ...PRIORITY_FORM_OPTIONS.slice().reverse(),
+    ],
+    []
+  );
+
+  const assignmentFilterOptions: SelectOption[] = useMemo(
+    () => [
+      { value: "all", label: "All assignments" },
+      { value: "assigned_to_me", label: "Assigned to me" },
+      { value: "assigned_by_me", label: "Assigned by me" },
     ],
     []
   );
@@ -527,6 +543,8 @@ export default function TaskBoard({
   const filteredTasks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return tasks.filter((t) => {
+      if (assignmentFilter === "assigned_to_me" && t.assigned_to !== me.id) return false;
+      if (assignmentFilter === "assigned_by_me" && t.assigned_by !== me.id) return false;
       if (assigneeFilter !== "all" && t.assigned_to !== assigneeFilter) return false;
       if (statusFilter !== "all" && t.status !== statusFilter) return false;
       if (priorityFilter !== "all" && t.priority !== priorityFilter) return false;
@@ -539,7 +557,7 @@ export default function TaskBoard({
         assignerName.includes(q)
       );
     });
-  }, [tasks, searchQuery, assigneeFilter, statusFilter, priorityFilter]);
+  }, [tasks, searchQuery, assignmentFilter, assigneeFilter, statusFilter, priorityFilter, me.id]);
 
   const grouped = useMemo(() => {
     const map = new Map<TaskStatus, Task[]>();
@@ -550,12 +568,14 @@ export default function TaskBoard({
 
   const hasActiveFilters =
     searchQuery.trim() !== "" ||
+    assignmentFilter !== "all" ||
     assigneeFilter !== "all" ||
     statusFilter !== "all" ||
     priorityFilter !== "all";
 
   function clearFilters() {
     setSearchQuery("");
+    setAssignmentFilter("all");
     setAssigneeFilter("all");
     setStatusFilter("all");
     setPriorityFilter("all");
@@ -591,7 +611,7 @@ export default function TaskBoard({
   return (
     <section aria-labelledby="tasks-heading" className="task-workspace space-y-4">
       {/* Toolbar */}
-      <div className="ta-card p-4 sm:p-5 space-y-3.5">
+      <div className="task-toolbar ta-card p-4 sm:p-5 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <h2 id="tasks-heading" className="text-base sm:text-lg font-semibold text-[var(--ta-ink)]">
@@ -696,7 +716,7 @@ export default function TaskBoard({
         {/* Search & Filter Row */}
         {tasks.length > 0 && (
           <div className="space-y-3 pt-1 border-t border-[var(--ta-border-subtle)]">
-            <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between pt-2">
+            <div className="task-search-row flex flex-col sm:flex-row gap-3 sm:justify-between pt-2">
               <div className="flex-1 min-w-0 flex items-center gap-2.5 h-10 rounded-lg border border-[var(--ta-border-strong)] bg-[var(--ta-surface)] hover:border-[var(--ta-ink-muted)] focus-within:border-[var(--ta-brand)] focus-within:ring-2 focus-within:ring-[var(--ta-brand)]/15 px-3 transition-colors">
                 <label htmlFor="task-search" className="sr-only">
                   Search tasks
@@ -723,9 +743,21 @@ export default function TaskBoard({
               </div>
 
               <div className="task-filter-controls flex flex-wrap items-center gap-2.5">
-                {isLeadOrManager && teammates.length > 0 && (
+                <div className="min-w-[165px]">
+                  <label htmlFor="task-assignment-filter" className="task-filter-label">
+                    Filter by assignment direction
+                  </label>
+                  <SelectMenu
+                    id="task-assignment-filter"
+                    ariaLabel="Filter by assignment direction"
+                    value={assignmentFilter}
+                    onChange={(v) => setAssignmentFilter(v as typeof assignmentFilter)}
+                    options={assignmentFilterOptions}
+                  />
+                </div>
+                {teammates.length > 0 && (
                   <div className="min-w-[185px]">
-                    <label htmlFor="task-assignee-filter" className="sr-only">
+                    <label htmlFor="task-assignee-filter" className="task-filter-label">
                       Filter by assignee
                     </label>
                     <SelectMenu
@@ -739,7 +771,7 @@ export default function TaskBoard({
                 )}
 
                 <div className="min-w-[165px]">
-                  <label htmlFor="task-priority-filter" className="sr-only">
+                  <label htmlFor="task-priority-filter" className="task-filter-label">
                     Filter by priority
                   </label>
                   <SelectMenu
@@ -1154,7 +1186,7 @@ export default function TaskBoard({
                               </strong>
                               <span>·</span>
                               <span>
-                                By: {task.is_self_assigned ? "Self" : task.assigner?.name || "-"}
+                                Assigned by: {task.is_self_assigned ? "Self" : task.assigner?.name || "-"}
                               </span>
                             </span>
                             <div className="flex items-center gap-2.5 font-mono tabular-nums">
@@ -1290,6 +1322,9 @@ export default function TaskBoard({
                               {formatDueDate(task.due_date)}
                             </span>
                           </div>
+                          <p className="text-[11px] text-[var(--ta-ink-muted)]">
+                            Assigned by: {task.is_self_assigned ? "Self" : task.assigner?.name || "Unknown"}
+                          </p>
 
                           <TaskStatusSelect
                             task={task}

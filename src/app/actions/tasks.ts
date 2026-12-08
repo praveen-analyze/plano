@@ -61,7 +61,7 @@ async function authorizeTaskEdit(
 ): Promise<string | null> {
   if (me.role === "worker") {
     if (!task.assigned_to || task.assigned_to.toString() !== me.id) {
-      return "You can only update your own tasks.";
+      return "You can only update tasks assigned to you.";
     }
     return null;
   }

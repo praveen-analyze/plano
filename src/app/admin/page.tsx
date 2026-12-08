@@ -58,7 +58,7 @@ export default async function AdminPage() {
       <AdminForm />
 
       <section aria-labelledby="current-team-heading">
-        <h2 id="current-team-heading" className="text-base font-semibold text-[var(--ta-ink)] mb-3">
+        <h2 id="current-team-heading" className="text-lg font-semibold text-[var(--ta-ink)] mb-4">
           Current Team
         </h2>
         <TeamTable team={team} />

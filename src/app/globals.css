@@ -14,7 +14,7 @@
   --ta-logo-ink: #111827;
   --ta-ink-secondary: #344054;
   --ta-ink-muted: #667085;
-  --ta-brand: #465fff;
+  --ta-brand: #3d4fe0;
   --ta-brand-hover: #3641f5;
   --ta-brand-wash: #ecf3ff;
   --ta-brand-border: #c2d6ff;
@@ -40,7 +40,7 @@
   --ta-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
   --ta-shadow-md: 0 8px 20px rgba(16, 24, 40, 0.10);
   --ta-shadow-lg: 0 16px 40px rgba(16, 24, 40, 0.14);
-  --ta-shadow-glow: 0 0 0 1px var(--ta-brand-border), 0 8px 24px rgba(70, 95, 255, 0.22);
+  --ta-shadow-glow: 0 4px 12px rgba(16, 24, 40, 0.12);
 }
 
 :root.dark {
@@ -57,8 +57,8 @@
   --ta-logo-ink: #ffffff;
   --ta-ink-secondary: #cbd5e1;
   --ta-ink-muted: #94a3b8;
-  --ta-brand: #5b72ff;
-  --ta-brand-hover: #465fff;
+  --ta-brand: #a0adff;
+  --ta-brand-hover: #bdc6ff;
   --ta-brand-wash: rgba(70, 95, 255, 0.16);
   --ta-brand-border: rgba(91, 114, 255, 0.35);
   --ta-dark-panel: #0b1120;
@@ -83,7 +83,7 @@
   --ta-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
   --ta-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
   --ta-shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55);
-  --ta-shadow-glow: 0 0 0 1px var(--ta-brand-border), 0 8px 28px rgba(91, 114, 255, 0.35);
+  --ta-shadow-glow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 @theme inline {
@@ -132,46 +132,22 @@ p {
     background-color: var(--ta-surface);
     border: 1px solid var(--ta-border);
     border-radius: 16px;
-    box-shadow: var(--ta-shadow-xs);
+    box-shadow: none;
   }
 
   .ta-card-md {
     background-color: var(--ta-surface);
     border: 1px solid var(--ta-border);
     border-radius: 12px;
-    box-shadow: var(--ta-shadow-xs);
+    box-shadow: none;
   }
 
   .ta-card-interactive {
-    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, border-color 180ms ease;
+    transition: background-color 160ms ease, border-color 160ms ease;
   }
-
   .ta-card-interactive:hover {
-    border-color: var(--ta-border-strong);
-    box-shadow: var(--ta-shadow-md);
-    transform: translateY(-2px);
-  }
-
-  .bg-dot-grid {
-    background-image:
-      radial-gradient(circle at 50% 42%, rgba(70, 95, 255, 0.22) 0%, transparent 58%),
-      radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
-    background-size: 100% 100%, 24px 24px;
-  }
-
-  .ta-card-interactive {
-    transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
-  }
-
-  .ta-card-interactive:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--ta-shadow-md);
-    border-color: var(--ta-border-strong);
-  }
-
-  .bg-dot-grid {
-    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
-    background-size: 22px 22px;
+    border-color: var(--ta-brand-border);
+    background-color: var(--ta-surface-hover);
   }
 
   .ta-input {
@@ -273,7 +249,7 @@ p {
 }
 
 /* Workspace refinement: shared spacing, controls, and readable report states. */
-.workspace-header h1 { font-size: 1.125rem; line-height: 1.35; letter-spacing: -0.02em; }
+.workspace-header h1 { font-size: clamp(1.25rem, 1rem + .6vw, 1.625rem); line-height: 1.3; letter-spacing: -0.025em; }
 .workspace-sidebar { position: sticky; top: 0; height: 100dvh; }
 .workspace-header { min-height: 68px; }
 .workspace-shell main { padding-bottom: 5.5rem; }
@@ -370,4 +346,53 @@ p {
   .plano-ai-panel { width: calc(100vw - 24px); height: min(720px, calc(100dvh - 92px)); }
   .plano-ai-composer input { font-size: 16px; }
   .plano-ai-header { padding: .75rem 1rem; }
+}
+
+/* Shared workspace rhythm: forms, tables and navigation use the same scale. */
+:root { --ta-action: #3d4fe0; --ta-action-hover: #303fc4; }
+:root.dark { --ta-action: #4353db; --ta-action-hover: #3546c8; }
+.workspace-sidebar { overflow-y: auto; }
+.workspace-sidebar nav a { min-height: 44px; border-radius: 10px; }
+.workspace-sidebar nav a[aria-current="page"] { background: var(--ta-brand-wash); }
+.workspace-header { padding-block: 20px; }
+.workspace-header p { margin-top: 5px; line-height: 1.5; white-space: normal; }
+.workspace-content { padding-top: 28px; }
+.workspace-content > div { display: flex; flex-direction: column; gap: 28px; }
+.workspace-content > div > * { margin-block: 0; }
+.workspace-shell h2 { letter-spacing: -.015em; }
+.workspace-shell table { border-collapse: collapse; }
+.workspace-shell th { font-size: .75rem; font-weight: 600; color: var(--ta-ink-muted); }
+.workspace-shell td { vertical-align: middle; }
+.workspace-shell tbody tr { transition: background-color 150ms ease; }
+.workspace-shell tbody tr:hover { background: var(--ta-surface-hover); }
+.task-toolbar { box-shadow: none; }
+.task-toolbar [role="group"][aria-label="Filter by status"] { gap: 8px; }
+.task-toolbar [role="group"][aria-label="Filter by status"] button { min-height: 40px; border-radius: 8px; }
+.task-toolbar [role="group"][aria-label="Filter by status"] button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--ta-brand-border); }
+.task-filter-controls { align-items: end; }
+.task-filter-label { display: block; margin-bottom: 6px; font-size: .75rem; font-weight: 500; color: var(--ta-ink-secondary); }
+.task-search-row { align-items: end; flex-wrap: wrap; }
+.task-search-row > :first-child { min-width: min(100%, 240px); }
+.task-item { box-shadow: none; overflow-wrap: anywhere; }
+.profile-workspace { max-width: 1040px; width: 100%; margin-inline: auto; }
+.profile-workspace > section { border-radius: 12px; }
+.chat-workspace { isolation: isolate; }
+.chat-workspace > aside { background: var(--ta-surface-subtle); }
+.login-showcase { background-image: none; }
+.login-showcase h2 { max-width: 15ch; text-align: left; font-size: clamp(2rem, 3vw, 3.5rem); line-height: 1.12; }
+.login-showcase h2 + p { text-align: left; margin-inline: 0; max-width: 36ch; font-size: 1rem; line-height: 1.7; }
+.login-workflow { border-top: 1px solid #495265; padding-top: 28px; }
+.ui-button-primary, .bg-\[var\(--ta-brand\)\].text-white { background-color: var(--ta-action); }
+.ui-button-primary:hover:not(:disabled), .bg-\[var\(--ta-brand\)\].text-white:hover { background-color: var(--ta-action-hover); }
+@media (max-width: 1023px) {
+  .workspace-header { position: relative; }
+  .workspace-content { padding-top: 20px; }
+}
+@media (max-width: 639px) {
+  .workspace-content > div { gap: 20px; }
+  .workspace-shell button:not([role="option"]), .workspace-shell [role="combobox"] { min-height: 44px; }
+  .task-filter-controls { grid-template-columns: 1fr; }
+  .ta-input { min-height: 44px; font-size: 16px; }
+  .workspace-header p { display: block; font-size: .8125rem; }
+  .task-toolbar { padding: 16px; }
 }

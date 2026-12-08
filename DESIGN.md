@@ -31,3 +31,4 @@ Outfit (sans) and JetBrains Mono (mono), unchanged. One addition: a reusable wor
 - `.ui-button-primary` — lift + glow on hover, slight press-scale on active.
 - `.bg-dot-grid` — subtle dot pattern for dark showcase panels, used once (login) rather than as a repeated motif.
 - Shared motion primitives live in `src/components/motion/`: `RevealText`, `StaggerIn`, `MagneticButton`, `CountUp`.
+- The sign-in screen frames Plano as a team task workspace and previews the real task lifecycle on desktop and mobile.

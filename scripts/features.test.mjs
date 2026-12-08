@@ -62,6 +62,40 @@ test("unauthenticated/admin deletion and invalid ids never query tasks", async (
     assert.ok((await api.deleteTask("bad-id")).error);
   }
 });
+test("employee task board visibility includes received and delegated tasks only", () => {
+  const { getTaskBoardFilter } = load("src/lib/task-visibility.ts", { mongodb: { ObjectId } });
+  const workerId = mine.toString();
+  const filter = getTaskBoardFilter({ id: workerId, role: "worker", team: "seo" }, false);
+  assert.equal(filter.team, "seo");
+  assert.equal(filter.deleted_at, null);
+  assert.equal(Array.from(filter.$or, part => Object.keys(part)[0]).join(","), "assigned_to,assigned_by");
+  assert.ok(filter.$or.every(part => Object.values(part)[0].toString() === workerId));
+  assert.equal(filter.is_self_assigned, undefined);
+});
+test("employees can update received tasks but not tasks they delegated", async () => {
+  for (const assignedTo of [mine, other]) {
+    let updateCount = 0;
+    const api = load("src/app/actions/tasks.ts", {
+      "next/cache": { revalidatePath: () => {} },
+      mongodb: { ObjectId },
+      "@/lib/auth": { getCurrentUser: async () => ({ id: mine.toString(), team: "seo", role: "worker" }) },
+      "@/lib/db": { tasksCollection: async () => ({
+        findOne: async () => ({
+          _id: taskId,
+          team: "seo",
+          assigned_to: assignedTo,
+          status: "todo",
+          completed_at: null,
+        }),
+        updateOne: async () => { updateCount++; return { matchedCount: 1 }; },
+      }) },
+    });
+    const result = await api.updateTaskStatus(taskId.toString(), "done");
+    assert.equal(Boolean(result.success), assignedTo.equals(mine));
+    assert.equal(Boolean(result.error), !assignedTo.equals(mine));
+    assert.equal(updateCount, assignedTo.equals(mine) ? 1 : 0);
+  }
+});
 test("report service denies admins and signed-out requests, but allows workers", async () => {
   for (const role of [null, "admin"]) {
     const api = load("src/app/actions/reports.ts", {

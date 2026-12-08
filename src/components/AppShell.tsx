@@ -48,7 +48,7 @@ export default function AppShell({
 
           <div className="space-y-2">
             <div className="px-3 text-[11px] font-medium uppercase tracking-wider text-[var(--ta-ink-muted)]">
-              Menu
+              Workspace
             </div>
             <nav aria-label="Workspace navigation" className="space-y-1">
               {showDashboardLink && (
@@ -225,7 +225,7 @@ export default function AppShell({
           </div>
         </header>
 
-        <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 py-5">
+        <main id="main-content" className="workspace-content flex-1 px-4 sm:px-6 lg:px-8 py-5">
           <div className="max-w-7xl mx-auto space-y-5">{children}</div>
         </main>
       </div>
