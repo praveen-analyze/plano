@@ -127,7 +127,7 @@ function GroupMembersModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="group-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101828]/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0a2e25]/50 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -258,7 +258,7 @@ function NewDirectMessageModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="dm-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101828]/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0a2e25]/50 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -617,7 +617,7 @@ export default function TeamChat({
           <button
             type="button"
             onClick={() => selectConversation("team")}
-            className={`w-full flex items-center gap-2.5 px-4 py-3 text-left text-sm border-b border-[var(--ta-border-subtle)] transition-colors cursor-pointer ${
+            className={`mx-2 mt-2 flex w-[calc(100%-1rem)] items-center gap-2.5 rounded-2xl px-3.5 py-3 text-left text-sm transition-colors cursor-pointer ${
               selectedId === "team"
                 ? "bg-[var(--ta-brand-wash)] text-[var(--ta-brand)] font-semibold"
                 : "text-[var(--ta-ink)] hover:bg-[var(--ta-surface-subtle)]"
@@ -649,7 +649,7 @@ export default function TeamChat({
               key={g.id}
               type="button"
               onClick={() => selectConversation(g.id)}
-              className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-sm transition-colors cursor-pointer ${
+              className={`mx-2 flex w-[calc(100%-1rem)] items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer ${
                 selectedId === g.id
                   ? "bg-[var(--ta-brand-wash)] text-[var(--ta-brand)] font-semibold"
                   : "text-[var(--ta-ink)] hover:bg-[var(--ta-surface-subtle)]"
@@ -683,7 +683,7 @@ export default function TeamChat({
                 key={dm.id}
                 type="button"
                 onClick={() => selectConversation(dm.id)}
-                className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-sm transition-colors cursor-pointer ${
+                className={`mx-2 flex w-[calc(100%-1rem)] items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer ${
                   selectedId === dm.id
                     ? "bg-[var(--ta-brand-wash)] text-[var(--ta-brand)] font-semibold"
                     : "text-[var(--ta-ink)] hover:bg-[var(--ta-surface-subtle)]"
@@ -756,12 +756,12 @@ export default function TeamChat({
               <div key={m.id} className={`group flex items-start gap-2.5 ${isMine ? "flex-row-reverse" : ""}`}>
                 <Avatar name={sender?.name ?? "?"} src={sender?.avatar_url} size="xs" />
                 <div
-                  className={`max-w-[75%] rounded-2xl px-3.5 py-2.5 text-sm ${
+                  className={`max-w-[75%] px-3.5 py-2.5 text-sm ${
                     m.deleted
-                      ? "bg-[var(--ta-surface-subtle)] text-[var(--ta-ink-muted)] italic"
+                      ? "chat-bubble-other bg-[var(--ta-surface-subtle)] text-[var(--ta-ink-muted)] italic"
                       : isMine
-                        ? "bg-[var(--ta-brand)] text-white"
-                        : "bg-[var(--ta-surface-subtle)] text-[var(--ta-ink)]"
+                        ? "chat-bubble-mine bg-[var(--ta-dark-panel)] text-white"
+                        : "chat-bubble-other bg-[var(--ta-card-bg,var(--ta-surface))] backdrop-blur-md text-[var(--ta-ink)] shadow-[var(--ta-shadow-xs)]"
                   }`}
                 >
                   <div className={`flex items-center gap-2 text-[11px] font-semibold mb-0.5 ${isMine && !m.deleted ? "text-white/80" : "text-[var(--ta-ink-muted)]"}`}>
@@ -891,7 +891,7 @@ export default function TeamChat({
               }}
               maxLength={MAX_MESSAGE_LENGTH}
               placeholder="Message... use @ to tag"
-              className="ta-input text-sm min-w-0 flex-1"
+              className="ta-input min-w-0 flex-1 rounded-full text-sm"
               disabled={isSending}
             />
             <button

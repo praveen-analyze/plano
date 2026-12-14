@@ -129,7 +129,7 @@ function CropModalBody({
       role="dialog"
       aria-modal="true"
       aria-labelledby="crop-avatar-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101828]/55 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0a2e25]/55 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !isSaving) onCancel();
       }}

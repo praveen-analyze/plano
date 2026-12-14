@@ -1,8 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 const AVATAR_TONES = [
   "bg-[var(--ta-brand-wash)] text-[var(--ta-brand)]",
-  "bg-pink-500/12 text-pink-600",
-  "bg-sky-500/12 text-sky-600",
+  "bg-[var(--ta-peach-wash)] text-[var(--ta-warn)]",
+  "bg-[var(--ta-progress-wash)] text-[var(--ta-progress)]",
   "bg-[var(--ta-warn-wash)] text-[var(--ta-warn)]",
   "bg-[var(--ta-done-wash)] text-[var(--ta-done)]",
 ];

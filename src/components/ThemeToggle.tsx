@@ -61,7 +61,7 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       title={dark ? "Switch to light mode" : "Switch to dark mode"}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--ta-border)] bg-[var(--ta-surface)] text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)] transition-colors cursor-pointer"
+      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--ta-border)] bg-[var(--ta-card-bg,var(--ta-surface))] backdrop-blur-md text-[var(--ta-ink-secondary)] shadow-[var(--ta-shadow-xs)] hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)] hover:-translate-y-px transition-all cursor-pointer"
     >
       <span ref={iconRef} className="inline-flex">
         {dark ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}

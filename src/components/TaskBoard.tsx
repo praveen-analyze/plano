@@ -43,9 +43,9 @@ const STATUS_LABEL: Record<TaskStatus, string> = {
   done: "Done",
 };
 const STATUS_DOT: Record<TaskStatus, string> = {
-  todo: "#667085",
-  in_progress: "#465fff",
-  done: "#12b76a",
+  todo: "#6b8178",
+  in_progress: "#12907e",
+  done: "#149a6c",
 };
 
 const PRIORITY_STYLE: Record<Priority, string> = {
@@ -62,10 +62,10 @@ const PRIORITY_LABEL: Record<Priority, string> = {
   urgent: "Urgent",
 };
 const PRIORITY_DOT: Record<Priority, string> = {
-  low: "#98a2b3",
-  medium: "#465fff",
-  high: "#f79009",
-  urgent: "#f04438",
+  low: "#6b8178",
+  medium: "#12907e",
+  high: "#dd7f26",
+  urgent: "#d92d20",
 };
 
 const STATUS_SELECT_OPTIONS: SelectOption[] = STATUS_ORDER.map((s) => ({
@@ -627,15 +627,15 @@ export default function TaskBoard({
               <div
                 role="group"
                 aria-label="View mode"
-                className="inline-flex h-9 items-center rounded-lg bg-[var(--ta-surface-subtle)] p-1"
+                className="inline-flex h-9 items-center rounded-full bg-[var(--ta-surface-subtle)] p-1"
               >
                 <button
                   type="button"
                   onClick={() => setViewMode("board")}
                   aria-pressed={viewMode === "board"}
-                  className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-all cursor-pointer ${
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-all cursor-pointer ${
                     viewMode === "board"
-                      ? "bg-[var(--ta-surface)] text-[var(--ta-ink)] shadow-xs"
+                      ? "bg-[var(--ta-dark-panel)] text-[var(--ta-mint-bright)] shadow-sm"
                       : "text-[var(--ta-ink-muted)] hover:text-[var(--ta-ink)]"
                   }`}
                 >
@@ -646,9 +646,9 @@ export default function TaskBoard({
                   type="button"
                   onClick={() => setViewMode("list")}
                   aria-pressed={viewMode === "list"}
-                  className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-all cursor-pointer ${
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-all cursor-pointer ${
                     viewMode === "list"
-                      ? "bg-[var(--ta-surface)] text-[var(--ta-ink)] shadow-xs"
+                      ? "bg-[var(--ta-dark-panel)] text-[var(--ta-mint-bright)] shadow-sm"
                       : "text-[var(--ta-ink-muted)] hover:text-[var(--ta-ink)]"
                   }`}
                 >
@@ -717,7 +717,7 @@ export default function TaskBoard({
         {tasks.length > 0 && (
           <div className="space-y-3 pt-1 border-t border-[var(--ta-border-subtle)]">
             <div className="task-search-row flex flex-col sm:flex-row gap-3 sm:justify-between pt-2">
-              <div className="flex-1 min-w-0 flex items-center gap-2.5 h-10 rounded-lg border border-[var(--ta-border-strong)] bg-[var(--ta-surface)] hover:border-[var(--ta-ink-muted)] focus-within:border-[var(--ta-brand)] focus-within:ring-2 focus-within:ring-[var(--ta-brand)]/15 px-3 transition-colors">
+              <div className="flex-1 min-w-0 flex items-center gap-2.5 h-10 rounded-full border border-[var(--ta-border-strong)] bg-[var(--ta-surface)] hover:border-[var(--ta-ink-muted)] focus-within:border-[var(--ta-brand)] focus-within:ring-2 focus-within:ring-[var(--ta-brand)]/15 px-3 transition-colors">
                 <label htmlFor="task-search" className="sr-only">
                   Search tasks
                 </label>

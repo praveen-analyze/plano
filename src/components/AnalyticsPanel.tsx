@@ -31,9 +31,9 @@ const STATUS_LABEL: Record<TaskStatus, string> = {
   done: "Done",
 };
 const STATUS_COLOR: Record<TaskStatus, string> = {
-  todo: "#667085",
-  in_progress: "#465fff",
-  done: "#12b76a",
+  todo: "#6b8178",
+  in_progress: "#12907e",
+  done: "#149a6c",
 };
 const STATUS_BADGE: Record<TaskStatus, string> = {
   todo: "bg-[var(--ta-todo-wash)] text-[var(--ta-todo)]",
@@ -49,10 +49,10 @@ const PRIORITY_LABEL: Record<Priority, string> = {
   low: "Low",
 };
 const PRIORITY_COLOR: Record<Priority, string> = {
-  urgent: "#f04438",
-  high: "#f79009",
-  medium: "#465fff",
-  low: "#98a2b3",
+  urgent: "#d92d20",
+  high: "#dd7f26",
+  medium: "#12907e",
+  low: "#6b8178",
 };
 
 function dueDateOnly(dueDate: string | null): Date | null {
@@ -347,7 +347,7 @@ export default function AnalyticsPanel({
               className="h-1.5 w-full rounded-full bg-[var(--ta-chart-track)] overflow-hidden"
             >
               <div
-                className="h-full rounded-full bg-[var(--ta-brand)] transition-all duration-300"
+                className="h-full rounded-full bg-[var(--ta-accent)] transition-all duration-300"
                 style={{ width: `${completionPct}%` }}
               />
             </div>
@@ -570,7 +570,7 @@ export default function AnalyticsPanel({
                         stackId="a"
                         fill={STATUS_COLOR.in_progress}
                       />
-                      <Bar dataKey="todo" name="To do" stackId="a" fill={STATUS_COLOR.todo} />
+                      <Bar dataKey="todo" name="To do" stackId="a" fill={STATUS_COLOR.todo} radius={[13, 13, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -713,7 +713,7 @@ export default function AnalyticsPanel({
                         tickLine={false}
                       />
                       <Tooltip contentStyle={TOOLTIP_STYLE} />
-                      <Bar dataKey="count" name="Tasks" radius={[0, 6, 6, 0]} barSize={20}>
+                      <Bar dataKey="count" name="Tasks" radius={[0, 10, 10, 0]} barSize={20}>
                         {priorityChartData.map((entry) => (
                           <Cell key={entry.priority} fill={PRIORITY_COLOR[entry.priority]} />
                         ))}

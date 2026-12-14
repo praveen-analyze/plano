@@ -47,6 +47,31 @@ export default async function AdminPage() {
       subtitle="Manage team members, roles, and per-user assignment permissions"
       active="admin"
     >
+      <section className="v22-hero p-6 sm:p-8" aria-label="Team overview">
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-6">
+          <div className="min-w-0">
+            <h2 className="text-2xl font-semibold tracking-[-0.02em] text-white sm:text-[2rem]">
+              Your team, <span className="serif-accent">at a glance</span>
+            </h2>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-white/60">
+              Roles, reporting lines, and who can assign work to whom — all in one place.
+            </p>
+          </div>
+          <div className="flex gap-6 sm:gap-8">
+            {[
+              { label: "Members", value: team.length },
+              { label: "Team leads", value: teamLeads.length },
+              { label: "Workers", value: workers.length },
+            ].map((s) => (
+              <div key={s.label} className="text-right">
+                <div className="text-2xl font-semibold tabular-nums text-white">{s.value}</div>
+                <div className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-white/50">{s.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <ReportingHierarchy
         ownerManagers={ownerManagers}
         teamLeads={teamLeads}

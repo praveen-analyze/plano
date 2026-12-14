@@ -20,6 +20,42 @@ export function PlusIcon({ className = "h-4 w-4", ...props }: IconProps) {
   );
 }
 
+export function ArrowRightIcon({ className = "h-4 w-4", ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M3.5 10h12M11 4.5 16.5 10 11 15.5" />
+    </svg>
+  );
+}
+
+export function ArrowUpRightIcon({ className = "h-4 w-4", ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M5.5 14.5 14.5 5.5M7 5.5h7.5V13" />
+    </svg>
+  );
+}
+
 export function SearchIcon({ className = "h-4 w-4", ...props }: IconProps) {
   return (
     <svg
@@ -619,10 +655,10 @@ export function PlanoMark({
         d="M2 24.4C2 20.4 4.8 18.2 8.8 18.9L10.6 19.3V36.4C10.6 39.7 8.3 42 5 42H3.2C2.5 42 2 41.5 2 40.8V24.4Z"
         fill="currentColor"
       />
-      {/* Brand indigo angled crossbar */}
+      {/* V22 mint angled crossbar */}
       <path
         d="M10.2 19.3L20.5 16.5C22.4 16 24.2 17.3 24.2 19.3V21.7C24.2 23.1 23.3 24.2 21.9 24.6L10.2 27.6V19.3Z"
-        fill="var(--ta-brand, #465fff)"
+        fill="var(--ta-accent, #2fbf8f)"
       />
     </svg>
   );

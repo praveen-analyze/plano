@@ -2,88 +2,111 @@
 
 :root {
   color-scheme: light;
-  --ta-canvas: #f9fafb;
+  /* Dashboard V22 palette — deep green / mint / peach on a mint-to-cream wash */
+  --ta-canvas: #e9efe6;
+  --ta-app-bg:
+    radial-gradient(1100px 620px at 8% -10%, rgba(143, 245, 200, 0.35), transparent 60%),
+    radial-gradient(900px 700px at 105% 110%, rgba(242, 166, 90, 0.28), transparent 55%),
+    linear-gradient(135deg, #dcf0e3 0%, #e7efe0 42%, #f3ead3 100%);
   --ta-surface: #ffffff;
-  --ta-surface-subtle: #f2f4f7;
-  --ta-surface-hover: #f5f7fa;
-  --ta-input-bg: #f9fafb;
-  --ta-border: #e4e7ec;
-  --ta-border-subtle: #f2f4f7;
-  --ta-border-strong: #d0d5dd;
-  --ta-ink: #101828;
-  --ta-logo-ink: #111827;
-  --ta-ink-secondary: #344054;
-  --ta-ink-muted: #667085;
-  --ta-brand: #3d4fe0;
-  --ta-brand-hover: #3641f5;
-  --ta-brand-wash: #ecf3ff;
-  --ta-brand-border: #c2d6ff;
-  --ta-dark-panel: #1c2434;
-  --ta-todo: #667085;
-  --ta-todo-wash: #f2f4f7;
-  --ta-progress: #465fff;
-  --ta-progress-wash: #ecf3ff;
+  --ta-card-bg: rgba(255, 255, 255, 0.82);
+  --ta-surface-subtle: #eef2ea;
+  --ta-surface-hover: #f3f7ee;
+  --ta-input-bg: #ffffff;
+  --ta-border: #d9e2d5;
+  --ta-border-subtle: #e6ebe0;
+  --ta-border-strong: #bfcfba;
+  --ta-ink: #0d2b21;
+  --ta-logo-ink: #0a2e25;
+  --ta-ink-secondary: #33544a;
+  --ta-ink-muted: #6b8178;
+  --ta-brand: #0c3b2e;
+  --ta-brand-hover: #14503e;
+  --ta-brand-wash: #ddf3e8;
+  --ta-brand-border: #9fd8be;
+  --ta-accent: #2fbf8f;
+  --ta-mint-bright: #8ff5c8;
+  --ta-peach: #f2a65a;
+  --ta-peach-hover: #ee9646;
+  --ta-peach-wash: #fdebd7;
+  --ta-peach-border: #f8cda0;
+  --ta-dark-panel: #0a2e25;
+  --ta-todo: #6b8178;
+  --ta-todo-wash: #edf1ea;
+  --ta-progress: #12907e;
+  --ta-progress-wash: #dff5ea;
   --ta-blocked: #d92d20;
-  --ta-blocked-wash: #fef3f2;
-  --ta-blocked-border: #fecdca;
-  --ta-done: #039855;
-  --ta-done-wash: #ecfdf3;
-  --ta-done-border: #abefc6;
-  --ta-warn: #dc6803;
-  --ta-warn-wash: #fffaeb;
-  --ta-warn-border: #fedf89;
-  --ta-chart-grid: #f2f4f7;
-  --ta-chart-track: #e4e7ec;
-  --ta-node-owner-bg: #f7f9ff;
-  --ta-node-tl-bg: #eef4ff;
-  --ta-shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.04);
-  --ta-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
-  --ta-shadow-md: 0 8px 20px rgba(16, 24, 40, 0.10);
-  --ta-shadow-lg: 0 16px 40px rgba(16, 24, 40, 0.14);
-  --ta-shadow-glow: 0 4px 12px rgba(16, 24, 40, 0.12);
+  --ta-blocked-wash: #fdece8;
+  --ta-blocked-border: #f5c6bc;
+  --ta-done: #149a6c;
+  --ta-done-wash: #dff5ea;
+  --ta-done-border: #a9e5c9;
+  --ta-warn: #dd7f26;
+  --ta-warn-wash: #fdebd7;
+  --ta-warn-border: #f8cda0;
+  --ta-chart-grid: #e3eae0;
+  --ta-chart-track: #dce5da;
+  --ta-node-owner-bg: #f4faf3;
+  --ta-node-tl-bg: #e2f3e8;
+  --ta-shadow-xs: 0 1px 2px rgba(10, 46, 37, 0.06);
+  --ta-shadow-sm: 0 2px 8px rgba(10, 46, 37, 0.07), 0 1px 2px rgba(10, 46, 37, 0.05);
+  --ta-shadow-md: 0 12px 32px rgba(10, 46, 37, 0.12);
+  --ta-shadow-lg: 0 24px 56px rgba(10, 46, 37, 0.18);
+  --ta-shadow-glow: 0 10px 28px rgba(20, 90, 70, 0.28);
 }
 
 :root.dark {
   color-scheme: dark;
-  --ta-canvas: #101828;
-  --ta-surface: #171f2e;
-  --ta-surface-subtle: #1e293b;
-  --ta-surface-hover: #1f2b3e;
-  --ta-input-bg: #111827;
-  --ta-border: #263244;
-  --ta-border-subtle: #1f2b3d;
-  --ta-border-strong: #334155;
-  --ta-ink: #f8fafc;
+  --ta-canvas: #081612;
+  --ta-app-bg:
+    radial-gradient(1100px 620px at 8% -10%, rgba(47, 191, 143, 0.16), transparent 60%),
+    radial-gradient(900px 700px at 105% 110%, rgba(242, 166, 90, 0.12), transparent 55%),
+    linear-gradient(135deg, #071814 0%, #0a201a 45%, #131a10 100%);
+  --ta-surface: #0f2620;
+  --ta-card-bg: rgba(15, 38, 32, 0.82);
+  --ta-surface-subtle: #143129;
+  --ta-surface-hover: #173a30;
+  --ta-input-bg: #0b1f1a;
+  --ta-border: #1e3a32;
+  --ta-border-subtle: #16302a;
+  --ta-border-strong: #2a4a3f;
+  --ta-ink: #eaf6ef;
   --ta-logo-ink: #ffffff;
-  --ta-ink-secondary: #cbd5e1;
-  --ta-ink-muted: #94a3b8;
-  --ta-brand: #a0adff;
-  --ta-brand-hover: #bdc6ff;
-  --ta-brand-wash: rgba(70, 95, 255, 0.16);
-  --ta-brand-border: rgba(91, 114, 255, 0.35);
-  --ta-dark-panel: #0b1120;
-  --ta-todo: #94a3b8;
-  --ta-todo-wash: rgba(148, 163, 184, 0.14);
-  --ta-progress: #7589ff;
-  --ta-progress-wash: rgba(70, 95, 255, 0.18);
-  --ta-blocked: #f97066;
+  --ta-ink-secondary: #c4dcd0;
+  --ta-ink-muted: #8fafA3;
+  --ta-brand: #1fa97a;
+  --ta-brand-hover: #34c38b;
+  --ta-brand-wash: rgba(47, 191, 143, 0.16);
+  --ta-brand-border: rgba(94, 217, 170, 0.4);
+  --ta-accent: #8ff5c8;
+  --ta-mint-bright: #8ff5c8;
+  --ta-peach: #f2a65a;
+  --ta-peach-hover: #f7b877;
+  --ta-peach-wash: rgba(242, 166, 90, 0.16);
+  --ta-peach-border: rgba(242, 166, 90, 0.4);
+  --ta-dark-panel: #04100d;
+  --ta-todo: #8faea3;
+  --ta-todo-wash: rgba(143, 174, 163, 0.14);
+  --ta-progress: #3ed6a4;
+  --ta-progress-wash: rgba(47, 191, 143, 0.16);
+  --ta-blocked: #ff8a75;
   --ta-blocked-wash: rgba(240, 68, 56, 0.16);
   --ta-blocked-border: rgba(240, 68, 56, 0.36);
-  --ta-done: #32d583;
+  --ta-done: #34c98e;
   --ta-done-wash: rgba(18, 183, 106, 0.16);
-  --ta-done-border: rgba(18, 183, 106, 0.36);
-  --ta-warn: #fdb022;
-  --ta-warn-wash: rgba(247, 144, 9, 0.16);
-  --ta-warn-border: rgba(247, 144, 9, 0.36);
-  --ta-chart-grid: #243042;
-  --ta-chart-track: #263244;
-  --ta-node-owner-bg: #1b2538;
-  --ta-node-tl-bg: rgba(70, 95, 255, 0.12);
-  --ta-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --ta-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
-  --ta-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --ta-shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55);
-  --ta-shadow-glow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  --ta-done-border: rgba(52, 201, 142, 0.36);
+  --ta-warn: #f5b26b;
+  --ta-warn-wash: rgba(242, 166, 90, 0.16);
+  --ta-warn-border: rgba(242, 166, 90, 0.36);
+  --ta-chart-grid: #1d362d;
+  --ta-chart-track: #1e3a32;
+  --ta-node-owner-bg: #122b24;
+  --ta-node-tl-bg: rgba(47, 191, 143, 0.12);
+  --ta-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --ta-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --ta-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --ta-shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.6);
+  --ta-shadow-glow: 0 10px 28px rgba(0, 0, 0, 0.4);
 }
 
 @theme inline {
@@ -92,7 +115,8 @@
 }
 
 body {
-  background: var(--ta-canvas);
+  background: var(--ta-app-bg, var(--ta-canvas));
+  background-attachment: fixed;
   color: var(--ta-ink);
   caret-color: var(--ta-brand);
   accent-color: var(--ta-brand);
@@ -128,34 +152,41 @@ p {
 }
 
 @layer components {
-  .ta-card {
-    background-color: var(--ta-surface);
+  .ta-card,
+  .glass-card {
+    background-color: var(--ta-card-bg, var(--ta-surface));
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
     border: 1px solid var(--ta-border);
-    border-radius: 16px;
-    box-shadow: none;
+    border-radius: 20px;
+    box-shadow: var(--ta-shadow-sm);
   }
 
   .ta-card-md {
-    background-color: var(--ta-surface);
+    background-color: var(--ta-card-bg, var(--ta-surface));
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
     border: 1px solid var(--ta-border);
-    border-radius: 12px;
-    box-shadow: none;
+    border-radius: 16px;
+    box-shadow: var(--ta-shadow-xs);
   }
 
   .ta-card-interactive {
-    transition: background-color 160ms ease, border-color 160ms ease;
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
   }
   .ta-card-interactive:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--ta-shadow-md);
     border-color: var(--ta-brand-border);
-    background-color: var(--ta-surface-hover);
+    background-color: var(--ta-card-bg, var(--ta-surface-hover));
   }
 
   .ta-input {
     width: 100%;
-    height: 40px;
-    border-radius: 8px;
+    height: 44px;
+    border-radius: 12px;
     border: 1px solid var(--ta-border-strong);
-    background-color: var(--ta-surface);
+    background-color: var(--ta-input-bg, var(--ta-surface));
     color: var(--ta-ink);
     padding: 0 12px;
     font-size: 14px;
@@ -174,7 +205,7 @@ p {
     outline: none;
     background-color: var(--ta-surface);
     border-color: var(--ta-brand);
-    box-shadow: 0 0 0 3px rgba(70, 95, 255, 0.16);
+    box-shadow: 0 0 0 3px rgba(47, 191, 143, 0.22);
   }
 
   .ta-input:disabled {
@@ -276,7 +307,7 @@ p {
 @keyframes nav-overlay-in { from { opacity: 0; } to { opacity: 1; } }
 .nav-overlay { animation: nav-overlay-in 200ms ease 300ms both; }
 .plano-loader { position: relative; display: grid; place-items: center; width: 88px; height: 88px; }
-.plano-loader::before { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: conic-gradient(#465fff, #ec4899, #0ea5e9, #f59e0b, #465fff); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); animation: plano-spin 1.2s linear infinite; }
+.plano-loader::before { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: conic-gradient(#0c3b2e, #34c38b, #8ff5c8, #f2a65a, #0c3b2e); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); animation: plano-spin 1.2s linear infinite; }
 @keyframes report-pulse { 50% { opacity: .45; } }
 
 @media (max-width: 639px) {
@@ -349,8 +380,8 @@ p {
 }
 
 /* Shared workspace rhythm: forms, tables and navigation use the same scale. */
-:root { --ta-action: #3d4fe0; --ta-action-hover: #303fc4; }
-:root.dark { --ta-action: #4353db; --ta-action-hover: #3546c8; }
+:root { --ta-action: #0c3b2e; --ta-action-hover: #14503e; }
+:root.dark { --ta-action: #1fa97a; --ta-action-hover: #34c38b; }
 .workspace-sidebar { overflow-y: auto; }
 .workspace-sidebar nav a { min-height: 44px; border-radius: 10px; }
 .workspace-sidebar nav a[aria-current="page"] { background: var(--ta-brand-wash); }
@@ -381,7 +412,7 @@ p {
 .login-showcase { background-image: none; }
 .login-showcase h2 { max-width: 15ch; text-align: left; font-size: clamp(2rem, 3vw, 3.5rem); line-height: 1.12; }
 .login-showcase h2 + p { text-align: left; margin-inline: 0; max-width: 36ch; font-size: 1rem; line-height: 1.7; }
-.login-workflow { border-top: 1px solid #495265; padding-top: 28px; }
+.login-workflow { border-top: 1px solid rgba(255, 255, 255, 0.14); padding-top: 28px; }
 .ui-button-primary, .bg-\[var\(--ta-brand\)\].text-white { background-color: var(--ta-action); }
 .ui-button-primary:hover:not(:disabled), .bg-\[var\(--ta-brand\)\].text-white:hover { background-color: var(--ta-action-hover); }
 @media (max-width: 1023px) {
@@ -395,4 +426,195 @@ p {
   .ta-input { min-height: 44px; font-size: 16px; }
   .workspace-header p { display: block; font-size: .8125rem; }
   .task-toolbar { padding: 16px; }
+}
+
+/* ─── Dashboard V22 (§CODE.XR reel) — applied app-wide ──────────────────── */
+/* Gradient canvas floats behind everything; the white top-bar dissolves. */
+.workspace-shell { background: transparent; }
+.workspace-header {
+  background: color-mix(in srgb, var(--ta-canvas) 68%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  border-bottom: none;
+  padding-block: 22px 10px;
+}
+.workspace-header h1 { font-size: clamp(1.375rem, 1.1rem + .8vw, 1.75rem); letter-spacing: -0.03em; }
+.workspace-sidebar { background: transparent; border-right: none; overflow: visible; }
+.workspace-content { padding-top: 14px; }
+.workspace-content > div { gap: 24px; }
+
+/* Icon rail — the dark-green pill column from the video */
+.rail {
+  position: sticky;
+  top: 16px;
+  height: calc(100dvh - 32px);
+  width: 68px;
+  margin: 16px 0 16px 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #10392d 0%, #0a2e25 55%, #07231b 100%);
+  box-shadow: 0 18px 40px rgba(10, 46, 37, 0.35), inset 0 1px 0 rgba(143, 245, 200, 0.14);
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 0 14px;
+  gap: 6px;
+  color: #cfe8da;
+  flex-shrink: 0;
+  /* display comes from Tailwind classes (hidden lg:flex) — do not set it here,
+     an unlayered display:flex would override the `hidden` utility on mobile */
+}
+.rail-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: #9fc3b2;
+  transition: color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+.rail-link:hover { color: #eafff3; background: rgba(143, 245, 200, 0.10); transform: translateY(-1px); }
+.rail-link[aria-current="page"] {
+  background: var(--ta-mint-bright);
+  color: #0a2e25;
+  box-shadow: 0 0 18px rgba(143, 245, 200, 0.65), 0 6px 16px rgba(10, 46, 37, 0.35);
+}
+.rail-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  right: -14px;
+  top: 50%;
+  width: 5px;
+  height: 22px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: var(--ta-mint-bright);
+  box-shadow: 0 0 10px rgba(143, 245, 200, 0.8);
+}
+.rail-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--ta-peach);
+  color: #0a2e25;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Dark-green hero banner (dashboard + profile) */
+.v22-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background:
+    radial-gradient(520px 260px at 92% 0%, rgba(143, 245, 200, 0.18), transparent 60%),
+    linear-gradient(120deg, #10392d 0%, #0a2e25 60%, #07231b 100%);
+  color: #eafff3;
+  box-shadow: var(--ta-shadow-md);
+}
+.v22-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(420px 200px at 12% 120%, rgba(242, 166, 90, 0.16), transparent 60%);
+}
+.v22-hero.profile-banner { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.profile-overlap { margin-top: -4rem; position: relative; z-index: 10; }
+.serif-accent {
+  font-family: var(--next-font-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ta-peach);
+}
+
+/* Pill CTAs + glass controls everywhere (video: rounded-full everywhere) */
+.ui-button { border-radius: 999px; min-height: 38px; padding: .5rem 1rem; }
+.ui-button-primary {
+  border-radius: 999px;
+  background: var(--ta-action);
+  box-shadow: 0 6px 18px rgba(10, 46, 37, 0.22);
+}
+.ui-button-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--ta-shadow-glow); }
+.bg-\[var\(--ta-brand\)\].text-white { border-radius: 999px; }
+.workspace-shell .ta-card section,
+.workspace-shell section.ta-card { border-radius: 20px; }
+.profile-workspace > section { border-radius: 20px; }
+
+/* Kanban lanes float on the gradient like the video's glass panels */
+.task-lane {
+  background: rgba(255, 255, 255, 0.45);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 20px;
+  box-shadow: var(--ta-shadow-xs);
+}
+:root.dark .task-lane { background: rgba(15, 38, 32, 0.55); border-color: var(--ta-border); }
+.task-item { border-radius: 16px; }
+.task-toolbar [role="group"][aria-label="Filter by status"] button { border-radius: 999px; }
+.task-toolbar [role="group"][aria-label="Filter by status"] button[aria-pressed="true"] {
+  background: var(--ta-action); color: #fff; box-shadow: inset 0 0 0 1px var(--ta-action), var(--ta-shadow-sm);
+}
+:root.dark .task-toolbar [role="group"][aria-label="Filter by status"] button[aria-pressed="true"] { color: #eafff3; }
+
+/* Tables sit on glass like the video's list rows */
+.workspace-shell thead th { background: var(--ta-brand-wash); }
+.workspace-shell tbody tr:hover { background: var(--ta-surface-hover); }
+
+/* Chat: conversation list becomes the pale mint wash column from the reel */
+.chat-workspace > aside { background: var(--ta-brand-wash); }
+.chat-workspace { border-radius: 24px; }
+.chat-bubble-mine { border-radius: 20px 20px 6px 20px; box-shadow: var(--ta-shadow-sm); }
+.chat-bubble-other { border-radius: 20px 20px 20px 6px; border: 1px solid var(--ta-border); }
+
+/* Header actions become floating glass pills on the gradient */
+.header-pill {
+  /* display from utilities (hidden md:inline-flex etc.) — see .rail note */
+  align-items: center; gap: .45rem;
+  border-radius: 999px; padding: .5rem .9rem;
+  background: var(--ta-card-bg, var(--ta-surface));
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: 1px solid var(--ta-border);
+  box-shadow: var(--ta-shadow-xs);
+  font-size: .75rem; font-weight: 600; color: var(--ta-ink-secondary);
+}
+.mobile-nav-pill {
+  display: inline-flex; align-items: center; gap: .35rem;
+  border-radius: 999px; padding: .5rem .85rem;
+  background: var(--ta-card-bg, var(--ta-surface));
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: 1px solid var(--ta-border);
+  font-size: .75rem; font-weight: 600; color: var(--ta-ink-secondary);
+  box-shadow: var(--ta-shadow-xs);
+  transition: transform 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+.mobile-nav-pill:hover { transform: translateY(-1px); color: var(--ta-ink); }
+.mobile-nav-pill[aria-current="page"] { background: var(--ta-dark-panel); color: var(--ta-mint-bright); border-color: var(--ta-dark-panel); }
+
+/* Segmented progress ticks (Statistics card in the video) */
+.tick-track { display: flex; gap: 3px; flex-wrap: wrap; }
+.tick-seg { height: 14px; width: 5px; border-radius: 999px; background: var(--ta-chart-track); }
+.tick-seg.on { background: var(--ta-accent); }
+.tick-seg.on.alt { background: var(--ta-peach); }
+
+/* Capsule bars (Impact / Focus cards in the video) */
+.capsule-bar { width: 100%; border-radius: 999px; background: var(--ta-chart-track); position: relative; overflow: hidden; }
+.capsule-bar > i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 999px; display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-link, .ta-card-interactive { transition: none; }
+  .rail-link:hover, .ta-card-interactive:hover { transform: none; }
+}
+@media (max-width: 1023px) {
+  .workspace-header { padding-block: 16px 4px; }
+  .workspace-content { padding-top: 10px; }
 }

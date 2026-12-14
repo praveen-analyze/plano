@@ -137,7 +137,9 @@ export default function ProfileView({ me }: { me: Profile }) {
       </div>
 
       {/* Card 1: Profile Photo & Personal Information (TailAdmin /profile style) */}
-      <section className="rounded-2xl border border-[var(--ta-border)] bg-[var(--ta-surface)] p-5 sm:p-6 space-y-6">
+      <section className="rounded-[20px] border border-[var(--ta-border)] bg-[var(--ta-card-bg,var(--ta-surface))] backdrop-blur-xl shadow-[var(--ta-shadow-sm)] p-5 sm:p-6 space-y-6">
+        {/* V22 dark banner — avatar overlaps it below, like the profile frame */}
+        <div className="v22-hero profile-banner -mx-5 -mt-5 h-28 sm:-mx-6 sm:-mt-6" aria-hidden="true" />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base font-semibold text-[var(--ta-ink)]">Personal Information</h3>
           <button
@@ -155,9 +157,9 @@ export default function ProfileView({ me }: { me: Profile }) {
         </div>
 
         {/* Profile Identity Banner with Photo Upload */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--ta-border-subtle)]">
+        <div className="profile-overlap flex flex-col justify-between gap-4 border-b border-[var(--ta-border-subtle)] pb-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
-            <div className="relative">
+            <div className="relative rounded-full shadow-[var(--ta-shadow-md)] ring-4 ring-[var(--ta-surface)]">
               <Avatar name={me.name} src={avatarUrl} size="xl" />
               <button
                 type="button"
