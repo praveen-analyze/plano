@@ -294,19 +294,19 @@ export default function AnalyticsPanel({
                   : ""
               }`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${STATUS_BADGE[status]}`}
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg sm:h-8 sm:w-8 ${STATUS_BADGE[status]}`}
                   >
                     <StatusGlyph status={status} className="h-4 w-4" />
                   </span>
-                  <span className="text-xs font-medium text-[var(--ta-ink-muted)] truncate">
+                  <span className="block truncate text-[11px] font-medium text-[var(--ta-ink-muted)] sm:text-xs">
                     {STATUS_LABEL[status]}
                   </span>
                 </div>
                 <span
-                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium tabular-nums shrink-0 ${STATUS_BADGE[status]}`}
+                  className={`inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums sm:px-2 sm:text-[11px] ${STATUS_BADGE[status]}`}
                 >
                   {share}%
                 </span>
@@ -347,7 +347,7 @@ export default function AnalyticsPanel({
               className="h-1.5 w-full rounded-full bg-[var(--ta-chart-track)] overflow-hidden"
             >
               <div
-                className="h-full rounded-full bg-[var(--ta-accent)] transition-all duration-300"
+                className="bar-grow h-full rounded-full bg-[var(--ta-accent)]"
                 style={{ width: `${completionPct}%` }}
               />
             </div>

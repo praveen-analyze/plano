@@ -109,13 +109,13 @@ function DashboardPreview() {
           </div>
           <div className="mt-3 flex h-20 items-end justify-center gap-2.5">
             <span className="capsule-bar h-[55%] max-w-4 bg-[var(--ta-progress-wash)]">
-              <i className="bg-[var(--ta-progress)]" style={{ height: "55%" }} />
+              <i className="bg-[var(--ta-progress)]" style={{ height: "55%", animationDelay: "150ms" }} />
             </span>
             <span className="capsule-bar h-full max-w-4 bg-[var(--ta-brand-wash)]">
-              <i className="bg-[#0c3b2e]" style={{ height: "100%" }} />
+              <i className="bg-[#0c3b2e]" style={{ height: "100%", animationDelay: "300ms" }} />
             </span>
             <span className="capsule-bar h-[72%] max-w-4 bg-[var(--ta-peach-wash)]">
-              <i className="bg-[var(--ta-peach)]" style={{ height: "72%" }} />
+              <i className="bg-[var(--ta-peach)]" style={{ height: "72%", animationDelay: "450ms" }} />
             </span>
           </div>
         </div>
@@ -142,7 +142,11 @@ function DashboardPreview() {
         </div>
         <div className="tick-track mt-3" aria-hidden="true">
           {Array.from({ length: 28 }).map((_, i) => (
-            <span key={i} className={`tick-seg ${i < 19 ? "on" : ""} ${i >= 15 && i < 19 ? "alt" : ""}`} />
+            <span
+              key={i}
+              style={{ animationDelay: `${i * 35}ms` }}
+              className={`tick-seg ${i < 19 ? "on" : ""} ${i >= 15 && i < 19 ? "alt" : ""}`}
+            />
           ))}
         </div>
         <div className="mt-2 text-[11px] text-[var(--ta-ink-muted)]">
@@ -288,7 +292,7 @@ export default function LoginPage() {
           <PlanoLogo tone="on-dark" size="sm" />
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-lg space-y-6 py-8">
+        <div className="relative z-10 mx-auto max-h-full min-h-0 w-full max-w-lg flex-1 space-y-6 overflow-y-auto py-8 pr-1">
           <div>
             <RevealText as="h2" className="block text-3xl font-semibold leading-tight tracking-[-0.03em] text-white">
               Clarity from assignment to done.

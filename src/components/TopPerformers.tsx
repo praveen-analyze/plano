@@ -106,7 +106,7 @@ export default function TopPerformers({ tasks, teammates }: { tasks: Task[]; tea
                 </div>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--ta-surface-subtle)]">
                   <div
-                    className="h-full rounded-full bg-[var(--ta-brand)]"
+                    className="bar-grow h-full rounded-full bg-[var(--ta-accent)]"
                     style={{ width: `${Math.max(6, Math.round((row.done / leaderDone) * 100))}%` }}
                   />
                 </div>

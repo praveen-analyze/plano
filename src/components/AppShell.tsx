@@ -10,6 +10,7 @@ import NotificationMenu from "@/components/NotificationMenu";
 import SignOutButton from "@/components/SignOutButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import RevealText from "@/components/motion/RevealText";
+import PageTransition from "@/components/motion/PageTransition";
 import {
   ChatNavIcon,
   PlanoMark,
@@ -38,6 +39,7 @@ export default function AppShell({
   return (
     <div className="workspace-shell min-h-screen flex flex-col lg:flex-row">
       <a href="#main-content" className="skip-link">Skip to content</a>
+      <PageTransition />
 
       {/* V22 icon rail — floating dark-green pill column */}
       <aside className="rail hidden lg:flex" aria-label="Workspace">
@@ -112,8 +114,8 @@ export default function AppShell({
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="workspace-header sticky top-0 z-20 px-4 sm:px-6 lg:px-8 py-3.5">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <PlanoMark className="h-7 w-7 lg:hidden shrink-0" />
+            <div className="flex items-start gap-3 min-w-0">
+              <PlanoMark className="mt-1 h-7 w-7 lg:hidden shrink-0" />
               <div className="min-w-0">
                 <RevealText as="h1" className="block text-lg sm:text-xl font-semibold tracking-[-0.01em] text-[var(--ta-ink)] truncate">
                   {title}
@@ -127,7 +129,7 @@ export default function AppShell({
             </div>
 
             <div className="header-actions flex flex-wrap items-center gap-2.5">
-              <nav aria-label="Mobile navigation" className="flex flex-wrap lg:hidden items-center gap-1.5">
+              <nav aria-label="Mobile navigation" className="mobile-nav-scroll flex min-w-0 max-w-full items-center gap-1.5 overflow-x-auto lg:hidden">
                 {showDashboardLink && (
                   <NavLink href="/dashboard" current={active === "dashboard"} className="mobile-nav-pill">
                     Dashboard

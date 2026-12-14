@@ -453,6 +453,7 @@ export default function ReportChat() {
             onClick={toggleOpen}
           >
             <Image
+              unoptimized
               src="/plano-ai-character.png"
               alt="Plano AI"
               width={48}

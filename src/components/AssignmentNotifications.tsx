@@ -59,8 +59,8 @@ export default function AssignmentNotifications({ items, unread, through }: { it
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={"Task notifications, " + unread + " unread"}
-        className={`notification-trigger relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--ta-border)] text-[var(--ta-ink-secondary)] hover:text-[var(--ta-ink)] transition-colors ${
-          open ? "bg-[var(--ta-surface-subtle)]" : "bg-[var(--ta-surface)]"
+        className={`notification-trigger relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--ta-border)] bg-[var(--ta-card-bg,var(--ta-surface))] text-[var(--ta-ink-secondary)] shadow-[var(--ta-shadow-xs)] backdrop-blur-md transition-all hover:-translate-y-px hover:text-[var(--ta-ink)] ${
+          open ? "bg-[var(--ta-surface-subtle)]" : ""
         }`}
       >
         <svg

@@ -99,14 +99,14 @@ export default async function DashboardPage() {
           </div>
 
           <div className="flex flex-col items-start gap-2.5 sm:items-end">
-            <div className="flex items-center">
+            <div className="stagger-pop flex items-center">
               {teammates.slice(0, 5).map((p) => (
                 <span key={p.id} className="-ml-2.5 first:ml-0 ring-2 ring-[#0a2e25] rounded-full inline-flex">
-                  <Avatar name={p.name} src={p.avatar_url} size="md" />
+                  <Avatar name={p.name} src={p.avatar_url} size="lg" />
                 </span>
               ))}
               {teammates.length > 5 && (
-                <span className="-ml-2.5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--ta-mint-bright)] text-xs font-bold text-[#0a2e25] ring-2 ring-[#0a2e25]">
+                <span className="-ml-2.5 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--ta-mint-bright)] text-sm font-bold text-[#0a2e25] ring-2 ring-[#0a2e25]">
                   +{teammates.length - 5}
                 </span>
               )}
@@ -118,17 +118,17 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        <div className="relative z-10 mt-7 grid grid-cols-3 gap-3 border-t border-white/10 pt-5">
+        <div className="stagger-pop relative z-10 mt-7 grid grid-cols-3 gap-3 border-t border-white/10 pt-5">
           {[
             { label: "Total tasks", value: tasks.length },
             { label: "In progress", value: tasks.filter((t) => t.status === "in_progress").length },
             { label: "Done", value: tasks.filter((t) => t.status === "done").length },
           ].map((s) => (
-            <div key={s.label} className="min-w-0">
+            <div key={s.label} className="min-w-0 rounded-2xl bg-white/10 px-3 py-3 backdrop-blur-sm sm:px-4">
               <div className="text-2xl font-semibold tabular-nums text-white">
                 <CountUp value={s.value} />
               </div>
-              <div className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-white/50">
+              <div className="mt-0.5 truncate text-[9px] font-medium uppercase tracking-normal text-white/50 sm:text-[11px] sm:tracking-wider">
                 {s.label}
               </div>
             </div>
@@ -138,7 +138,7 @@ export default async function DashboardPage() {
 
       <LazyReportChat />
       {canSeeAnalytics && <LazyAnalyticsPanel tasks={analyticsTasks} teammates={teammates} />}
-      <div className={canSeeAnalytics ? "grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" : ""}>
+      <div className={canSeeAnalytics ? "grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" : "max-w-2xl"}>
         {canSeeAnalytics && <TopPerformers tasks={analyticsTasks} teammates={teammates} />}
         <AttendanceCard me={me} teammates={teammates} todayRecords={todayAttendance} teamView={canSeeAnalytics} />
       </div>

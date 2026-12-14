@@ -57,13 +57,13 @@ export default async function AdminPage() {
               Roles, reporting lines, and who can assign work to whom — all in one place.
             </p>
           </div>
-          <div className="flex gap-6 sm:gap-8">
+          <div className="stagger-pop flex gap-6 sm:gap-8">
             {[
               { label: "Members", value: team.length },
               { label: "Team leads", value: teamLeads.length },
               { label: "Workers", value: workers.length },
             ].map((s) => (
-              <div key={s.label} className="text-right">
+              <div key={s.label} className="text-left sm:text-right">
                 <div className="text-2xl font-semibold tabular-nums text-white">{s.value}</div>
                 <div className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-white/50">{s.label}</div>
               </div>

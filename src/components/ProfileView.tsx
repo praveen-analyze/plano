@@ -140,26 +140,11 @@ export default function ProfileView({ me }: { me: Profile }) {
       <section className="rounded-[20px] border border-[var(--ta-border)] bg-[var(--ta-card-bg,var(--ta-surface))] backdrop-blur-xl shadow-[var(--ta-shadow-sm)] p-5 sm:p-6 space-y-6">
         {/* V22 dark banner — avatar overlaps it below, like the profile frame */}
         <div className="v22-hero profile-banner -mx-5 -mt-5 h-28 sm:-mx-6 sm:-mt-6" aria-hidden="true" />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-base font-semibold text-[var(--ta-ink)]">Personal Information</h3>
-          <button
-            type="button"
-            onClick={() => {
-              setEditingPersonal((v) => !v);
-              setInfoError(null);
-              setInfoSuccess(null);
-            }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--ta-border)] bg-[var(--ta-surface)] px-4 text-xs font-medium text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)] transition-colors cursor-pointer"
-          >
-            <EditIcon className="h-3.5 w-3.5" />
-            <span>{editingPersonal ? "Cancel" : "Edit"}</span>
-          </button>
-        </div>
 
-        {/* Profile Identity Banner with Photo Upload */}
+        {/* Profile Identity Banner with Photo Upload — overlaps the banner above */}
         <div className="profile-overlap flex flex-col justify-between gap-4 border-b border-[var(--ta-border-subtle)] pb-5 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-4">
-            <div className="relative rounded-full shadow-[var(--ta-shadow-md)] ring-4 ring-[var(--ta-surface)]">
+          <div className="flex items-start gap-4">
+            <div className="avatar-pull relative rounded-full shadow-[var(--ta-shadow-md)] ring-4 ring-[var(--ta-surface)]">
               <Avatar name={me.name} src={avatarUrl} size="xl" />
               <button
                 type="button"
@@ -233,6 +218,22 @@ export default function ProfileView({ me }: { me: Profile }) {
               {roleLabel(me.role)}
             </span>
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-base font-semibold text-[var(--ta-ink)]">Personal Information</h3>
+          <button
+            type="button"
+            onClick={() => {
+              setEditingPersonal((v) => !v);
+              setInfoError(null);
+              setInfoSuccess(null);
+            }}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--ta-border)] bg-[var(--ta-surface)] px-4 text-xs font-medium text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)] transition-colors cursor-pointer"
+          >
+            <EditIcon className="h-3.5 w-3.5" />
+            <span>{editingPersonal ? "Cancel" : "Edit"}</span>
+          </button>
         </div>
 
         {avatarError && (
