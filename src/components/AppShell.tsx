@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import type { Profile } from "@/lib/types";
 import { logout } from "@/app/actions/auth";
 import { roleLabel, teamLabel } from "@/lib/labels";
 import Avatar from "@/components/Avatar";
-import ChatNavBadge from "@/components/ChatNavBadge";
+import { getUnreadCounts } from "@/lib/chat-unread";
 import NavLink from "@/components/NavLink";
 import NotificationMenu from "@/components/NotificationMenu";
 import SignOutButton from "@/components/SignOutButton";
@@ -18,6 +18,18 @@ import {
   TasksNavIcon,
   UsersNavIcon,
 } from "@/components/Icons";
+
+// Awaits the single shared unread-count promise (started once in AppShell
+// and reused by the rail + mobile badges instead of querying per badge).
+async function UnreadBadge({ totalPromise }: { totalPromise: Promise<number> }) {
+  const total = await totalPromise;
+  if (!total) return null;
+  return (
+    <span className="inline-flex h-[1.1rem] min-w-[1.1rem] items-center justify-center rounded-full bg-[var(--ta-warn)] px-1 text-[10px] font-bold leading-none tabular-nums text-white">
+      {total > 99 ? "99+" : total}
+    </span>
+  );
+}
 
 export default function AppShell({
   me,
@@ -35,6 +47,13 @@ export default function AppShell({
   const showDashboardLink = me.role !== "admin";
   const showChatLink = me.role !== "admin";
   const showAdminLink = me.is_admin;
+  // Started once, awaited inside Suspense — the page streams in without
+  // waiting for the badge/notification queries.
+  const unreadTotalPromise = showChatLink
+    ? getUnreadCounts(me)
+        .then((r) => r.total)
+        .catch(() => 0)
+    : null;
 
   return (
     <div className="workspace-shell min-h-screen flex flex-col lg:flex-row">
@@ -68,9 +87,13 @@ export default function AppShell({
                 <ChatNavIcon className="h-5 w-5" />
               </span>
               <span className="sr-only">Team Chat</span>
-              <span className="absolute right-0 top-0">
-                <ChatNavBadge me={me} />
-              </span>
+              {unreadTotalPromise && (
+                <span className="absolute right-0 top-0">
+                  <Suspense fallback={null}>
+                    <UnreadBadge totalPromise={unreadTotalPromise} />
+                  </Suspense>
+                </span>
+              )}
             </NavLink>
           )}
 
@@ -139,7 +162,11 @@ export default function AppShell({
                   <NavLink href="/chat" current={active === "chat"} className="mobile-nav-pill">
                     <span className="inline-flex items-center gap-1">
                       Chat
-                      <ChatNavBadge me={me} />
+                      {unreadTotalPromise && (
+                        <Suspense fallback={null}>
+                          <UnreadBadge totalPromise={unreadTotalPromise} />
+                        </Suspense>
+                      )}
                     </span>
                   </NavLink>
                 )}
@@ -159,7 +186,29 @@ export default function AppShell({
               </span>
 
               <ThemeToggle />
-              <NotificationMenu me={me} />
+              {me.role !== "admin" && (
+                <Suspense
+                  fallback={
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--ta-border)] bg-[var(--ta-card-bg,var(--ta-surface))] text-[var(--ta-ink-secondary)] shadow-[var(--ta-shadow-xs)] backdrop-blur-md"
+                    >
+                      <svg
+                        className="h-[18px] w-[18px]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        aria-hidden="true"
+                      >
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+                      </svg>
+                    </span>
+                  }
+                >
+                  <NotificationMenu me={me} />
+                </Suspense>
+              )}
 
               <Link
                 href="/profile"

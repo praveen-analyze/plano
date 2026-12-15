@@ -23,31 +23,34 @@ export default async function DashboardPage() {
 
   const canSeeAnalytics = me.role === "tl" || me.role === "owner_manager";
 
-  // Independent of each other — only the per-team settings gate the task
-  // filter below, so fetch the collection handles and settings together
-  // instead of waiting on each round trip in turn.
-  const [profiles, tasksColl, attendanceColl, settings] = await Promise.all([
+  // One parallel wave for everything independent of the task filter:
+  // settings, roster, and today's attendance start together (collection
+  // handles resolve instantly once connected). Only the board-filtered task
+  // queries wait for settings — that removes a full round trip from the page.
+  const [, tasksColl, , settings, teammateDocs, attendanceDocs] = await Promise.all([
     profilesCollection(),
     tasksCollection(),
     attendanceCollection(),
     getTeamSettings(me.team),
+    profilesCollection().then((c) => c.find({ team: me.team, role: { $ne: "admin" } }).toArray()),
+    // Leads see everyone who has checked in today; everyone else only their own row.
+    attendanceCollection().then((c) =>
+      c
+        .find(canSeeAnalytics ? { team: me.team, date: istDateKey() } : { user_id: new ObjectId(me.id), date: istDateKey() })
+        .toArray()
+    ),
   ]);
 
   const filter = getTaskBoardFilter(me, settings.tl_sees_self_assigned);
 
   const needsAllTeamTasks = canSeeAnalytics && !settings.tl_sees_self_assigned;
 
-  const [teammateDocs, taskDocs, allTeamDocs, deletionActivity, attendanceDocs] = await Promise.all([
-    profiles.find({ team: me.team, role: { $ne: "admin" } }).toArray(),
+  const [taskDocs, allTeamDocs, deletionActivity] = await Promise.all([
     tasksColl.find({ ...filter, deleted_at: null }).sort({ created_at: -1 }).toArray(),
     needsAllTeamTasks
       ? tasksColl.find({ team: me.team, deleted_at: null }).sort({ created_at: -1 }).toArray()
       : Promise.resolve(null),
     canSeeAnalytics ? getDeletedTaskActivity() : Promise.resolve(undefined),
-    // Leads see everyone who has checked in today; everyone else only their own row.
-    attendanceColl
-      .find(canSeeAnalytics ? { team: me.team, date: istDateKey() } : { user_id: new ObjectId(me.id), date: istDateKey() })
-      .toArray(),
   ]);
 
   const teammates: Profile[] = teammateDocs.map(profileToJSON);

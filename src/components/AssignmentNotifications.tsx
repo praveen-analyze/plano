@@ -1,12 +1,21 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { markAssignmentsRead } from "@/app/actions/notifications";
+import { getAssignmentNotifications, markAssignmentsRead } from "@/app/actions/notifications";
 
 export type AssignmentNotice = { id: string; text: string; created: string; unread: boolean };
 
-export default function AssignmentNotifications({ items, unread, through }: { items: AssignmentNotice[]; unread: number; through: string }) {
-  const router = useRouter();
+export default function AssignmentNotifications({
+  items: initialItems,
+  unread: initialUnread,
+  through: initialThrough,
+}: {
+  items: AssignmentNotice[];
+  unread: number;
+  through: string;
+}) {
+  const [items, setItems] = useState(initialItems);
+  const [unread, setUnread] = useState(initialUnread);
+  const [through, setThrough] = useState(initialThrough);
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -43,12 +52,20 @@ export default function AssignmentNotifications({ items, unread, through }: { it
 
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+  // Refresh only the bell's own payload — never the whole page.
   useEffect(() => {
     const timer = setInterval(() => {
-      if (document.visibilityState === "visible") router.refresh();
+      if (document.visibilityState !== "visible") return;
+      void getAssignmentNotifications().then((res) => {
+        if ("success" in res && res.success) {
+          setItems(res.items);
+          setUnread(res.unread);
+          setThrough(res.through);
+        }
+      });
     }, 60000);
     return () => clearInterval(timer);
-  }, [router]);
+  }, []);
 
   return (
     <div ref={containerRef} className="notification-menu relative">
@@ -93,6 +110,10 @@ export default function AssignmentNotifications({ items, unread, through }: { it
                   try {
                     const result = await markAssignmentsRead(through);
                     setError(result.error ?? "");
+                    if (result.success) {
+                      setUnread(0);
+                      setItems((prev) => prev.map((i) => ({ ...i, unread: false })));
+                    }
                   } catch {
                     setError("Could not mark notifications as read.");
                   }

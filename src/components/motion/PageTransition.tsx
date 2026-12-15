@@ -26,11 +26,11 @@ export default function PageTransition() {
     tl.fromTo(
       circle,
       { scale: 0, opacity: 1 },
-      { scale: 3.2, duration: 0.5, ease: "power3.inOut" }
+      { scale: 3.2, duration: 0.38, ease: "power3.inOut" }
     )
-      .to(logo, { opacity: 1, scale: 1, duration: 0.22, ease: "power2.out" }, "-=0.18")
-      .to(logo, { opacity: 0, duration: 0.2, ease: "power1.in" }, "+=0.12")
-      .to(circle, { opacity: 0, duration: 0.45, ease: "power2.out" }, "<")
+      .to(logo, { opacity: 1, scale: 1, duration: 0.15, ease: "power2.out" }, "-=0.12")
+      .to(logo, { opacity: 0, duration: 0.15, ease: "power1.in" }, "+=0.04")
+      .to(circle, { opacity: 0, duration: 0.3, ease: "power2.out" }, "<")
       .set(circle, { opacity: 0, scale: 0 });
     tweenRef.current = tl;
     return () => {

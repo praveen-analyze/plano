@@ -192,7 +192,10 @@ export async function getConversations(): Promise<{
     .sort({ last_message_at: -1, created_at: -1 })
     .toArray();
 
-  const { byConversation } = await getUnreadCounts(me);
+  const { byConversation } = await getUnreadCounts(
+    me,
+    docs.map((d) => d._id)
+  );
 
   return {
     conversations: docs.map((doc) => chatConversationToJSON(doc, byConversation[doc._id.toString()] ?? 0)),
