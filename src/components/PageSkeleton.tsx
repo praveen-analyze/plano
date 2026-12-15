@@ -2,19 +2,10 @@
 // starts, before the destination page's data has loaded — so a click never
 // sits frozen waiting on a server round trip. Deliberately doesn't need
 // the signed-in user: that's exactly what isn't available yet here.
-import { PlanoMark } from "@/components/Icons";
-
+// Plain skeleton bars only — no logo/loader overlay animation.
 export default function PageSkeleton() {
   return (
     <div className="workspace-shell relative min-h-screen flex flex-col lg:flex-row" role="status" aria-label="Loading">
-      {/* Appears only if the page is slow (see .nav-overlay delay), so quick navigations never flash. */}
-      <div className="nav-overlay fixed inset-0 z-40 grid place-items-center bg-[var(--ta-canvas)]/60 backdrop-blur-[2px]" aria-hidden="true">
-        <div className="plano-loader">
-          <div className="grid h-[68px] w-[68px] place-items-center rounded-full bg-[var(--ta-surface)] shadow-sm">
-            <PlanoMark className="h-9 w-9" />
-          </div>
-        </div>
-      </div>
       <div className="hidden lg:block p-4 pr-0">
         <div className="flex h-[calc(100dvh-32px)] w-[68px] flex-col items-center gap-3 rounded-full bg-[#0a2e25] py-5 shadow-[var(--ta-shadow-md)]">
           <div className="h-7 w-7 rounded-full bg-white/15 animate-pulse" />

@@ -303,11 +303,6 @@ p {
 .report-skeleton { height: .625rem; margin-top: .875rem; border-radius: 4px; background: var(--ta-surface-subtle); animation: report-pulse 1.5s ease-in-out infinite; }
 .report-skeleton:nth-child(3) { width: 85%; }
 .report-skeleton:last-child { width: 62%; }
-@keyframes plano-spin { to { transform: rotate(360deg); } }
-@keyframes nav-overlay-in { from { opacity: 0; } to { opacity: 1; } }
-.nav-overlay { animation: nav-overlay-in 200ms ease 300ms both; }
-.plano-loader { position: relative; display: grid; place-items: center; width: 88px; height: 88px; }
-.plano-loader::before { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: conic-gradient(#0c3b2e, #34c38b, #8ff5c8, #f2a65a, #0c3b2e); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); animation: plano-spin 1.2s linear infinite; }
 @keyframes report-pulse { 50% { opacity: .45; } }
 
 @media (max-width: 639px) {
@@ -318,8 +313,7 @@ p {
 }
 @media (prefers-reduced-motion: reduce) {
   .ui-button, .task-delete { transition: none; }
-  .report-skeleton, .plano-loader::before { animation: none; }
-  .nav-overlay { animation: none; }
+  .report-skeleton { animation: none; }
   .ta-card-interactive, .ui-button-primary { transition: none; }
   .ta-card-interactive:hover, .ui-button-primary:hover:not(:disabled) { transform: none; }
 }
