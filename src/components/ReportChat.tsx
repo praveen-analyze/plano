@@ -8,6 +8,7 @@ import {
   getSeoTeamOverview,
   type SeoMemberOverview,
 } from "@/app/actions/reports";
+import { askAssistantInsights, type InsightsPreset } from "@/app/actions/ai-insights";
 import { roleLabel } from "@/lib/labels";
 import Avatar from "@/components/Avatar";
 import { CloseIcon } from "@/components/Icons";
@@ -162,6 +163,29 @@ export default function ReportChat() {
     });
   }
 
+  function handleQuickAsk(label: string, preset: InsightsPreset) {
+    if (isChatPending || messages.length >= 20) return;
+    const next: Message[] = [...messages, { role: "user", content: label }];
+    setChatError("");
+    setPendingQuestion(label);
+    startChatTransition(async () => {
+      try {
+        const result = await askAssistantInsights(label, preset);
+        if ("error" in result && result.error) {
+          setChatError(result.error);
+          return;
+        }
+        if ("answer" in result && result.answer) {
+          setMessages([...next, { role: "assistant", content: result.answer }]);
+        }
+      } catch {
+        setChatError("Could not reach Plano AI. Please try again.");
+      } finally {
+        setPendingQuestion("");
+      }
+    });
+  }
+
   return (
     <div className="plano-ai">
       {open && (
@@ -234,6 +258,27 @@ export default function ReportChat() {
                 {overviewError}
               </p>
             )}
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick AI insights">
+              {(
+                [
+                  ["Today's summary", "today"],
+                  ["What should I do first?", "week"],
+                  ["Workload analysis", "week"],
+                  ["Blockers & risks", "week"],
+                  ["Weekly report", "week"],
+                ] as [string, InsightsPreset][]
+              ).map(([label, preset]) => (
+                <button
+                  key={label}
+                  type="button"
+                  disabled={isChatPending || messages.length >= 20}
+                  onClick={() => handleQuickAsk(label, preset)}
+                  className="rounded-full bg-[var(--ta-surface-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--ta-ink-secondary)] transition-colors hover:bg-[var(--ta-brand-wash)] hover:text-[var(--ta-brand)] disabled:opacity-50 cursor-pointer"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div

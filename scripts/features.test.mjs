@@ -19,6 +19,9 @@ function load(file, deps, globals = {}) {
       if (name === "@/lib/attendance") return load("src/lib/attendance.ts", {});
       if (name === "@/lib/mentions") return load("src/lib/mentions.ts", {});
       if (name === "@/lib/chat-unread") return load("src/lib/chat-unread.ts", deps);
+      if (name === "@/lib/notifications") return load("src/lib/notifications.ts", deps);
+      if (name === "@/lib/task-activity") return load("src/lib/task-activity.ts", deps);
+      if (name === "@/lib/ai-insights") return load("src/lib/ai-insights.ts", deps);
       if (!(name in deps)) throw new Error("Unexpected import: " + name);
       return deps[name];
     }, process: { env: { GROQ_API_KEY: "test-key" } }, Date, AbortSignal, ...globals,
@@ -488,17 +491,28 @@ test("getConversations reports unread counts per conversation and for the team c
       }),
       chatConversationToJSON: (doc, unread) => ({ id: doc._id.toString(), unread_count: unread }),
       chatReadsCollection: async () => ({ find: () => ({ toArray: async () => [] }) }),
-      chatMessagesCollection: async () => ({
-        find: () => ({
-          toArray: async () => [
-            { conversation_id: "team", created_at: new Date(1) },
-            { conversation_id: "team", created_at: new Date(2) },
-            { conversation_id: convoId, created_at: new Date(1) },
-            { conversation_id: convoId, created_at: new Date(2) },
-            { conversation_id: convoId, created_at: new Date(3) },
-          ],
-        }),
-      }),
+      chatMessagesCollection: async () => {
+        const all = [
+          { team: "seo", conversation_id: "team", created_at: new Date(1) },
+          { team: "seo", conversation_id: "team", created_at: new Date(2) },
+          { team: "seo", conversation_id: convoId, created_at: new Date(1) },
+          { team: "seo", conversation_id: convoId, created_at: new Date(2) },
+          { team: "seo", conversation_id: convoId, created_at: new Date(3) },
+        ];
+        const matches = (doc, filter) => Object.entries(filter).every(([k, v]) => {
+          if (v && typeof v === "object" && !(v instanceof ObjectId) && !(v instanceof Date)) {
+            if ("$ne" in v) return String(doc[k]) !== String(v.$ne);
+            if ("$gt" in v) return doc[k] > v.$gt;
+            if ("$in" in v) return v.$in.some((x) => String(x) === String(doc[k]));
+            return true;
+          }
+          return String(doc[k]) === String(v);
+        });
+        return {
+          find: () => ({ toArray: async () => all }),
+          countDocuments: async (filter) => all.filter((d) => matches(d, filter)).length,
+        };
+      },
     },
   });
 
@@ -572,4 +586,50 @@ test("employees can assign to peers but never up to a Team Lead or Manager", asy
   assert.equal(inserted, 0);
   assert.ok((await api.createTask(form(peer))).success);
   assert.equal(inserted, 1);
+});
+
+test("AI insights compute overdue, stale, blockers, priorities and workload from real rows", () => {
+  const { computeInsights, rangeForPreset } = load("src/lib/ai-insights.ts", {});
+  const a = mine.toString(), b = other.toString();
+  const people = [{ id: a, name: "Asha" }, { id: b, name: "Bala" }];
+  const base = { team: "seo", assigned_by: a, is_self_assigned: false, priority: "medium", estimated_minutes: 60, completion_links: [], completion_note: null, description: null, labels: [], checklist: [], dependencies: [], recurring: null };
+  const tasks = [
+    { ...base, id: "t1", title: "Overdue fix", assigned_to: a, status: "in_progress", priority: "urgent", due_date: "2026-12-01", created_at: "2026-11-20T00:00:00+05:30", updated_at: "2026-12-05T09:00:00+05:30", completed_at: null },
+    { ...base, id: "t2", title: "Stale research", assigned_to: a, status: "in_progress", due_date: null, created_at: "2026-11-01T00:00:00+05:30", updated_at: "2026-11-02T00:00:00+05:30", completed_at: null },
+    { ...base, id: "t3", title: "Shipped audit", assigned_to: b, status: "done", due_date: "2026-12-04", created_at: "2026-12-01T00:00:00+05:30", updated_at: "2026-12-04T00:00:00+05:30", completed_at: "2026-12-04T12:00:00+05:30" },
+    { ...base, id: "t4", title: "Blocked follow-up", assigned_to: b, status: "todo", priority: "high", due_date: "2026-12-06", dependencies: ["t1"], created_at: "2026-12-02T00:00:00+05:30", updated_at: "2026-12-02T00:00:00+05:30", completed_at: null },
+    { ...base, id: "t5", title: "Second completion", assigned_to: b, status: "done", due_date: "2026-12-03", created_at: "2026-11-30T00:00:00+05:30", updated_at: "2026-12-03T00:00:00+05:30", completed_at: "2026-12-03T12:00:00+05:30" },
+    { ...base, id: "t6", title: "Third completion", assigned_to: a, status: "done", due_date: "2026-12-02", created_at: "2026-11-28T00:00:00+05:30", updated_at: "2026-12-02T00:00:00+05:30", completed_at: "2026-12-02T12:00:00+05:30" },
+  ];
+  const now = new Date("2026-12-05T10:00:00+05:30");
+  const insights = computeInsights(tasks, people, rangeForPreset("week", now), now);
+  assert.deepEqual(insights.overdue.map((t) => t.id), ["t1"]);
+  assert.deepEqual(insights.staleInProgress.map((t) => t.id), ["t2"]);
+  assert.equal(insights.completedInRange, 3);
+  assert.equal(insights.priorities[0].task.id, "t1");
+  assert.ok(insights.blockers.some((b2) => b2.task.id === "t4" && b2.kind === "dependency"));
+  assert.equal(insights.workload.find((w) => w.profileId === a).active, 2);
+  assert.ok(insights.averageCompletionMs !== null && insights.averageCompletionMs > 0);
+  assert.equal(insights.completionTrend14d.length, 14);
+});
+
+test("AI task draft parser extracts priority, weekday due date, estimate and specialist assignee", () => {
+  const { parseTaskDraft, nextRecurringDue } = load("src/lib/ai-insights.ts", {});
+  const meId = mine.toString();
+  const roster = [
+    { id: meId, name: "Me", job_title: "SEO Specialist", role: "worker" },
+    { id: other.toString(), name: "Dev Dude", job_title: "Web Developer", role: "worker" },
+  ];
+  const now = new Date("2026-12-02T10:00:00+05:30"); // Wednesday IST
+  const draft = parseTaskDraft(
+    "Optimize the homepage speed before Friday. Assign it to the web developer with high priority, about 2 hours.",
+    roster, meId, now
+  );
+  assert.ok(draft.title.includes("Optimize the homepage speed"), draft.title);
+  assert.equal(draft.priority, "high");
+  assert.equal(draft.assigneeId, other.toString());
+  assert.ok(draft.dueDate.startsWith("2026-12-04"), draft.dueDate); // Friday
+  assert.equal(draft.estimatedMinutes, 120);
+  assert.equal(nextRecurringDue("2026-12-05T17:00", "weekly").slice(0, 10), "2026-12-12");
+  assert.equal(nextRecurringDue(null, "daily"), null);
 });

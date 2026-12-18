@@ -20,6 +20,14 @@ export interface Profile {
   is_admin: boolean;
 }
 
+export type RecurringCadence = "daily" | "weekly" | "monthly";
+
+export interface SubtaskItem {
+  id: string;
+  title: string;
+  done: boolean;
+}
+
 export interface Task {
   id: string;
   title: string;
@@ -38,8 +46,64 @@ export interface Task {
   completion_note: string | null;
   created_at: string;
   completed_at: string | null;
+  // Upgrade fields (all optional in older documents — converters default them).
+  description: string | null;
+  labels: string[];
+  checklist: SubtaskItem[];
+  dependencies: string[];
+  recurring: RecurringCadence | null;
+  updated_at: string | null;
   assignee?: Profile | null;
   assigner?: Profile | null;
+}
+
+export interface TaskComment {
+  id: string;
+  task_id: string;
+  author_id: string;
+  author_name: string;
+  body: string;
+  created_at: string;
+}
+
+export interface TaskActivity {
+  id: string;
+  task_id: string;
+  team: Team;
+  actor_id: string;
+  actor_name: string;
+  action: string;
+  details: string | null;
+  created_at: string;
+}
+
+export interface TaskTemplate {
+  id: string;
+  name: string;
+  scope: "personal" | "team";
+  created_by: string;
+  payload: {
+    title: string;
+    description: string;
+    labels: string[];
+    checklist: string[];
+    priority: Priority;
+    estimated_minutes: number | null;
+    recurring: RecurringCadence | null;
+  };
+}
+
+export interface SavedFilter {
+  id: string;
+  name: string;
+  filters: {
+    q: string;
+    assignment: string;
+    assignee: string;
+    status: string;
+    priority: string;
+    view: string;
+  };
 }
 
 // One row per team — kept for visibility configuration.

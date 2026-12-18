@@ -266,6 +266,45 @@ export function BoardViewIcon({ className = "h-4 w-4", ...props }: IconProps) {
   );
 }
 
+export function CalendarIcon({ className = "h-4 w-4", ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <rect x="2.5" y="4" width="15" height="13.5" rx="2" />
+      <path d="M2.5 8h15M6.5 2.5v3M13.5 2.5v3" />
+    </svg>
+  );
+}
+
+export function SparklesIcon({ className = "h-4 w-4", ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M10 2.5 11.4 7l4.6 1.4-4.6 1.4L10 14.3l-1.4-4.5L4 8.4 8.6 7 10 2.5Z" />
+      <path d="M15.5 13.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z" />
+      <path d="M4.5 13.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6.6-1.5Z" />
+    </svg>
+  );
+}
+
 export function TasksNavIcon({ className = "h-4 w-4", ...props }: IconProps) {
   return (
     <svg

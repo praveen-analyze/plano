@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { ObjectId } from "mongodb";
 import { getCurrentUser } from "@/lib/auth";
 import { profilesCollection, tasksCollection, type TaskDoc } from "@/lib/db";
-import type { Priority, Profile, TaskStatus } from "@/lib/types";
+import type { Priority, Profile, RecurringCadence, TaskStatus } from "@/lib/types";
 import type { WithId } from "mongodb";
+import { logTaskActivity } from "@/lib/task-activity";
+import { nextRecurringDue } from "@/lib/ai-insights";
 
 const VALID_STATUSES: TaskStatus[] = ["todo", "in_progress", "done"];
 const VALID_PRIORITIES: Priority[] = ["low", "medium", "high", "urgent"];
@@ -55,7 +57,7 @@ function normalizeLinks(rawLinks: string[]): { links: string[]; error?: string }
   return { links: cleaned };
 }
 
-async function authorizeTaskEdit(
+export async function authorizeTaskEdit(
   me: Profile,
   task: WithId<TaskDoc>
 ): Promise<string | null> {
@@ -117,7 +119,40 @@ export async function createTask(formData: FormData) {
 
   const isSelfAssigned = assignedTo === me.id;
 
+  // Extended fields (all optional / backward-compatible).
+  const description = String(formData.get("description") || "").trim().slice(0, 2000) || null;
+  const labels = String(formData.get("labels") || "")
+    .split(",")
+    .map((l) => l.trim().slice(0, 30))
+    .filter(Boolean)
+    .slice(0, 5);
+  const checklist = String(formData.get("checklist") || "")
+    .split("\n")
+    .map((l) => l.trim().slice(0, 200))
+    .filter(Boolean)
+    .slice(0, 20)
+    .map((title) => ({ id: crypto.randomUUID(), title, done: false }));
+  const recurringRaw = String(formData.get("recurring") || "");
+  const recurring: RecurringCadence | null =
+    recurringRaw === "daily" || recurringRaw === "weekly" || recurringRaw === "monthly" ? recurringRaw : null;
+  const dependencyIds = formData
+    .getAll("dependencies")
+    .flatMap((v) => String(v).split(","))
+    .map((s) => s.trim())
+    .filter((s) => ObjectId.isValid(s))
+    .slice(0, 10);
+
   const tasks = await tasksCollection();
+  if (dependencyIds.length) {
+    const depCount = await tasks.countDocuments({
+      _id: { $in: dependencyIds.map((id) => new ObjectId(id)) },
+      team: me.team,
+      deleted_at: null,
+    });
+    if (depCount !== dependencyIds.length) return { error: "One or more dependency tasks were not found." };
+  }
+
+  const now = new Date();
   const inserted = await tasks.insertOne({
     title,
     team: me.team,
@@ -130,8 +165,22 @@ export async function createTask(formData: FormData) {
     completion_links: [],
     completion_note: null,
     status: "todo",
-    created_at: new Date(),
+    created_at: now,
     completed_at: null,
+    description,
+    labels,
+    checklist,
+    dependencies: dependencyIds.map((id) => new ObjectId(id)),
+    recurring,
+    updated_at: now,
+  });
+
+  await logTaskActivity({
+    taskId: inserted.insertedId.toString(),
+    team: me.team,
+    actor: me,
+    action: "created",
+    details: isSelfAssigned ? "Self-assigned" : `Assigned to ${assignee.name}`,
   });
 
   revalidatePath("/dashboard");
@@ -152,10 +201,57 @@ export async function updateTaskStatus(taskId: string, status: TaskStatus) {
   const authError = await authorizeTaskEdit(me, task);
   if (authError) return { error: authError };
 
+  const prevStatus = task.status;
   const completedAt = status === "done" ? task.completed_at ?? new Date() : null;
 
-  const result = await tasks.updateOne({ _id: task._id, deleted_at: null }, { $set: { status, completed_at: completedAt } });
+  const result = await tasks.updateOne(
+    { _id: task._id, deleted_at: null },
+    { $set: { status, completed_at: completedAt, updated_at: new Date() } }
+  );
   if (!result.matchedCount) return { error: "This task has been deleted." };
+
+  await logTaskActivity({
+    taskId: task._id.toString(),
+    team: me.team,
+    actor: me,
+    action: "status_changed",
+    details: `${prevStatus} → ${status}`,
+  });
+
+  // Recurring spawn: completing a recurring task schedules the next occurrence.
+  if (status === "done" && prevStatus !== "done" && task.recurring) {
+    const nextDue = nextRecurringDue(task.due_date, task.recurring);
+    if (nextDue) {
+      const spawned = await tasks.insertOne({
+        title: task.title,
+        team: task.team,
+        assigned_to: task.assigned_to,
+        assigned_by: task.assigned_by,
+        is_self_assigned: task.is_self_assigned,
+        status: "todo",
+        priority: task.priority,
+        due_date: nextDue,
+        estimated_minutes: task.estimated_minutes ?? null,
+        completion_links: [],
+        completion_note: null,
+        created_at: new Date(),
+        completed_at: null,
+        description: task.description ?? null,
+        labels: task.labels ?? [],
+        checklist: (task.checklist ?? []).map((c) => ({ ...c, done: false })),
+        dependencies: task.dependencies ?? [],
+        recurring: task.recurring,
+        updated_at: new Date(),
+      });
+      await logTaskActivity({
+        taskId: spawned.insertedId.toString(),
+        team: me.team,
+        actor: me,
+        action: "recurrence_spawned",
+        details: `Next ${task.recurring} occurrence due ${nextDue.slice(0, 10)}`,
+      });
+    }
+  }
 
   revalidatePath("/dashboard");
   return { success: true };
@@ -190,9 +286,19 @@ export async function saveTaskCompletionDetails(
       $set: {
         completion_links: links,
         completion_note: completionNote,
+        updated_at: new Date(),
       },
     }
   );
+  if (result.matchedCount) {
+    await logTaskActivity({
+      taskId: task._id.toString(),
+      team: me.team,
+      actor: me,
+      action: "completion_details_saved",
+      details: `${links.length} deliverable link(s)`,
+    });
+  }
 
   revalidatePath("/dashboard");
   if (!result.matchedCount) return { error: "This task has been deleted." };
@@ -215,6 +321,7 @@ export async function deleteTask(taskId: string) {
     deletion: { actor_id: new ObjectId(me.id), actor_name: me.name, actor_role: me.role, assignee_name: assignee?.name ?? "Unassigned" },
   } });
   if (!result.modifiedCount) return { error: "This task has already been deleted." };
+  await logTaskActivity({ taskId: task._id.toString(), team: me.team, actor: me, action: "deleted" });
   revalidatePath("/dashboard");
   return { success: true };
 }

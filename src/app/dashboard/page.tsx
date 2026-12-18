@@ -15,6 +15,9 @@ import { teamLabel } from "@/lib/labels";
 import { istDateKey } from "@/lib/attendance";
 import { attendanceCollection, attendanceToJSON, getTeamSettings, profileToJSON, profilesCollection, taskToJSON, tasksCollection } from "@/lib/db";
 import { getTaskBoardFilter } from "@/lib/task-visibility";
+import { computeInsights, rangeForPreset } from "@/lib/ai-insights";
+import { getSavedFilters, getTemplates } from "@/app/actions/task-extras";
+import { InsightsPanels, type InsightsViewData } from "@/components/dashboard/InsightsPanels";
 
 export default async function DashboardPage() {
   const me = await getCurrentUser();
@@ -45,12 +48,14 @@ export default async function DashboardPage() {
 
   const needsAllTeamTasks = canSeeAnalytics && !settings.tl_sees_self_assigned;
 
-  const [taskDocs, allTeamDocs, deletionActivity] = await Promise.all([
+  const [taskDocs, allTeamDocs, deletionActivity, templatesRes, savedFiltersRes] = await Promise.all([
     tasksColl.find({ ...filter, deleted_at: null }).sort({ created_at: -1 }).toArray(),
     needsAllTeamTasks
       ? tasksColl.find({ team: me.team, deleted_at: null }).sort({ created_at: -1 }).toArray()
       : Promise.resolve(null),
     canSeeAnalytics ? getDeletedTaskActivity() : Promise.resolve(undefined),
+    getTemplates(),
+    getSavedFilters(),
   ]);
 
   const teammates: Profile[] = teammateDocs.map(profileToJSON);
@@ -69,6 +74,22 @@ export default async function DashboardPage() {
 
   const tasks: Task[] = taskDocs.map(toTask);
   const analyticsTasks: Task[] = allTeamDocs ? allTeamDocs.map(toTask) : tasks;
+
+  // Deterministic insights over already-fetched rows (no extra queries).
+  const insightsRaw = computeInsights(canSeeAnalytics ? analyticsTasks : tasks, teammates, rangeForPreset("week"));
+  const insightsData: InsightsViewData = {
+    overdue: insightsRaw.overdue.slice(0, 6).map((t) => ({ id: t.id, title: t.title, assigneeName: t.assignee?.name ?? "Unassigned", due: t.due_date?.slice(0, 10) ?? null })),
+    dueSoon: [...insightsRaw.dueToday, ...insightsRaw.dueSoon].slice(0, 6).map((t) => ({ id: t.id, title: t.title, assigneeName: t.assignee?.name ?? "Unassigned", due: t.due_date?.slice(0, 10) ?? null })),
+    stale: insightsRaw.staleInProgress.slice(0, 4).map((t) => ({ id: t.id, title: t.title, assigneeName: t.assignee?.name ?? "Unassigned" })),
+    priorities: insightsRaw.priorities.map((p) => ({ id: p.task.id, title: p.task.title, priority: p.task.priority, reasons: p.reasons })),
+    workload: insightsRaw.workload,
+    overloadedNames: insightsRaw.overloaded.map((w) => w.name),
+    trend: insightsRaw.completionTrend14d,
+    completedInRange: insightsRaw.completedInRange,
+    canSeeTeam: canSeeAnalytics,
+  };
+  const templates = "templates" in templatesRes && templatesRes.templates ? templatesRes.templates : [];
+  const savedFilters = "filters" in savedFiltersRes && savedFiltersRes.filters ? savedFiltersRes.filters : [];
 
   return (
     <AppShell
@@ -145,8 +166,9 @@ export default async function DashboardPage() {
         {canSeeAnalytics && <TopPerformers tasks={analyticsTasks} teammates={teammates} />}
         <AttendanceCard me={me} teammates={teammates} todayRecords={todayAttendance} teamView={canSeeAnalytics} />
       </div>
+      <InsightsPanels data={insightsData} />
       <div id="tasks" className="scroll-mt-28">
-        <TaskBoard deletionActivity={deletionActivity} me={me} teammates={teammates || []} tasks={tasks || []} />
+        <TaskBoard deletionActivity={deletionActivity} me={me} teammates={teammates || []} tasks={tasks || []} templates={templates} savedFilters={savedFilters} />
       </div>
     </AppShell>
   );

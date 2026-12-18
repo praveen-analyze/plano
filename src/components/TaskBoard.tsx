@@ -1,14 +1,24 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { format, parseISO } from "date-fns";
-import type { Priority, Profile, Task, TaskStatus } from "@/lib/types";
+import type { Priority, Profile, SavedFilter, Task, TaskStatus, TaskTemplate } from "@/lib/types";
 import {
   createTask,
   deleteTask,
   saveTaskCompletionDetails,
   updateTaskStatus,
 } from "@/app/actions/tasks";
+import {
+  bulkUpdateTasks,
+  deleteSavedFilter,
+  saveSavedFilter,
+  saveTemplate,
+} from "@/app/actions/task-extras";
+import { TaskDetailModal } from "@/components/task/TaskDetailPanel";
+import { AiTaskDraftModal } from "@/components/task/AiTaskDraftModal";
+import type { TaskDraft } from "@/app/actions/ai-insights";
 import { deadlineState } from "@/lib/report-context";
 import { formatEstimatedTime, roleLabel } from "@/lib/labels";
 import TaskAgeBadge from "@/components/TaskAgeBadge";
@@ -22,6 +32,7 @@ import StaggerIn from "@/components/motion/StaggerIn";
 import {
   AlertIcon,
   BoardViewIcon,
+  CalendarIcon,
   CheckIcon,
   ClockIcon,
   CloseIcon,
@@ -33,6 +44,7 @@ import {
   NoteIcon,
   PlusIcon,
   SearchIcon,
+  SparklesIcon,
   TrashIcon,
 } from "@/components/Icons";
 
@@ -465,14 +477,19 @@ export default function TaskBoard({
   me,
   teammates,
   tasks,
+  templates = [],
+  savedFilters = [],
 }: {
   me: Profile;
   deletionActivity?: DeletionActivity;
   teammates: Profile[];
   tasks: Task[];
+  templates?: TaskTemplate[];
+  savedFilters?: SavedFilter[];
 }) {
+  const router = useRouter();
   const isLeadOrManager = me.role === "tl" || me.role === "owner_manager";
-  const [viewMode, setViewMode] = useState<"list" | "board">(isLeadOrManager ? "board" : "list");
+  const [viewMode, setViewMode] = useState<"list" | "board" | "calendar">(isLeadOrManager ? "board" : "list");
   const [showDeletions, setShowDeletions] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
@@ -491,6 +508,27 @@ export default function TaskBoard({
   const [assigneeFilter, setAssigneeFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | TaskStatus>("all");
   const [priorityFilter, setPriorityFilter] = useState<"all" | Priority>("all");
+
+  // Upgrade features: detail modal, bulk selection, AI draft, create-form fields, calendar.
+  const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkStatus, setBulkStatus] = useState<string>("");
+  const [bulkPriority, setBulkPriority] = useState<string>("");
+  const [bulkMsg, setBulkMsg] = useState<string | null>(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [showAiDraft, setShowAiDraft] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newDescription, setNewDescription] = useState("");
+  const [newLabels, setNewLabels] = useState("");
+  const [newChecklist, setNewChecklist] = useState("");
+  const [newRecurring, setNewRecurring] = useState<string>("");
+  const [newDue, setNewDue] = useState("");
+  const [templateId, setTemplateId] = useState<string>("");
+  const [calendarCursor, setCalendarCursor] = useState(() => {
+    const d = new Date();
+    return { y: d.getFullYear(), m: d.getMonth() };
+  });
+  const detailTask = detailTaskId ? tasks.find((t) => t.id === detailTaskId) ?? null : null;
 
   const assigneeFilterOptions: SelectOption[] = useMemo(
     () => [
@@ -553,6 +591,8 @@ export default function TaskBoard({
       const assignerName = t.is_self_assigned ? "self" : t.assigner?.name?.toLowerCase() ?? "";
       return (
         t.title.toLowerCase().includes(q) ||
+        (t.description?.toLowerCase().includes(q) ?? false) ||
+        t.labels.some((l) => l.toLowerCase().includes(q)) ||
         assigneeName.includes(q) ||
         assignerName.includes(q)
       );
@@ -581,6 +621,155 @@ export default function TaskBoard({
     setPriorityFilter("all");
   }
 
+  const calendarData = useMemo(() => {
+    const { y, m } = calendarCursor;
+    const first = new Date(y, m, 1);
+    const offset = first.getDay();
+    const days = new Date(y, m + 1, 0).getDate();
+    const byDay = new Map<string, Task[]>();
+    for (const t of filteredTasks) {
+      if (!t.due_date) continue;
+      const key = t.due_date.slice(0, 10);
+      const arr = byDay.get(key) ?? [];
+      arr.push(t);
+      byDay.set(key, arr);
+    }
+    const cells: (number | null)[] = [
+      ...Array.from({ length: offset }, () => null),
+      ...Array.from({ length: days }, (_, i) => i + 1),
+    ];
+    return { cells, byDay, label: format(first, "MMMM yyyy") };
+  }, [calendarCursor, filteredTasks]);
+
+  function toggleSelected(id: string, checked: boolean) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  async function applyBulk() {
+    if (!selectedIds.size || bulkBusy) return;
+    setBulkBusy(true);
+    setBulkMsg(null);
+    const res = await bulkUpdateTasks([...selectedIds], {
+      status: bulkStatus ? (bulkStatus as TaskStatus) : undefined,
+      priority: bulkPriority ? (bulkPriority as Priority) : undefined,
+    });
+    setBulkBusy(false);
+    if ("error" in res && res.error) {
+      setBulkMsg(res.error);
+      return;
+    }
+    setBulkMsg(`${"updated" in res ? res.updated : 0} updated${"skipped" in res && res.skipped ? `, ${res.skipped} skipped (not permitted)` : ""}.`);
+    setSelectedIds(new Set());
+    router.refresh();
+  }
+
+  function exportFilteredCsv() {
+    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = [
+      ["Title", "Status", "Priority", "Assignee", "Assigned By", "Due", "Estimate (minutes)", "Labels", "Created"],
+      ...filteredTasks.map((t) => [
+        t.title, t.status, t.priority, t.assignee?.name || "", t.is_self_assigned ? "Self" : t.assigner?.name || "",
+        t.due_date || "", t.estimated_minutes ?? "", t.labels.join("; "), t.created_at.slice(0, 10),
+      ]),
+    ];
+    const csv = rows.map((r) => r.map(esc).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `plano-tasks-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function applyTemplateById(id: string) {
+    setTemplateId(id);
+    const t = templates.find((x) => x.id === id);
+    if (!t) return;
+    setNewTitle(t.payload.title);
+    setNewDescription(t.payload.description);
+    setNewLabels(t.payload.labels.join(", "));
+    setNewChecklist(t.payload.checklist.join("\n"));
+    setNewPriority(t.payload.priority);
+    setNewRecurring(t.payload.recurring ?? "");
+    if (t.payload.estimated_minutes != null) {
+      if (t.payload.estimated_minutes % 60 === 0) {
+        setEstimateValue(String(t.payload.estimated_minutes / 60));
+        setEstimateUnit("hours");
+      } else {
+        setEstimateValue(String(t.payload.estimated_minutes));
+        setEstimateUnit("minutes");
+      }
+    }
+  }
+
+  async function saveCurrentAsTemplate() {
+    const name = window.prompt("Template name:");
+    if (!name?.trim()) return;
+    const payload = {
+      title: newTitle,
+      description: newDescription,
+      labels: newLabels.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 5),
+      checklist: newChecklist.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 20),
+      priority: newPriority,
+      estimated_minutes: estimateValue ? Math.round(parseFloat(estimateValue) * (estimateUnit === "hours" ? 60 : 1)) : null,
+      recurring: newRecurring || null,
+    };
+    const fd = new FormData();
+    fd.set("name", name.trim());
+    fd.set("scope", "personal");
+    fd.set("payload", JSON.stringify(payload));
+    const res = await saveTemplate(fd);
+    if ("error" in res && res.error) setError(res.error);
+    else router.refresh();
+  }
+
+  async function saveCurrentFilter() {
+    const name = window.prompt("Name this saved view:");
+    if (!name?.trim()) return;
+    const res = await saveSavedFilter(name.trim(), {
+      q: searchQuery, assignment: assignmentFilter, assignee: assigneeFilter,
+      status: statusFilter, priority: priorityFilter, view: viewMode,
+    });
+    if ("error" in res && res.error) setError(res.error);
+    else router.refresh();
+  }
+
+  function applySavedFilter(f: SavedFilter) {
+    setSearchQuery(f.filters.q);
+    setAssignmentFilter(f.filters.assignment as typeof assignmentFilter);
+    setAssigneeFilter(f.filters.assignee);
+    setStatusFilter(f.filters.status as typeof statusFilter);
+    setPriorityFilter(f.filters.priority as typeof priorityFilter);
+    if (f.filters.view === "list" || f.filters.view === "board" || f.filters.view === "calendar") {
+      setViewMode(f.filters.view);
+    }
+  }
+
+  function applyAiDraft(draft: TaskDraft & { checklistText: string }) {
+    setNewTitle(draft.title);
+    setNewDescription(draft.description);
+    setNewPriority(draft.priority);
+    if (teammates.some((t) => t.id === draft.assigneeId)) setNewAssignee(draft.assigneeId);
+    setNewDue(draft.dueDate ? draft.dueDate.slice(0, 16) : "");
+    if (draft.estimatedMinutes != null) {
+      if (draft.estimatedMinutes % 60 === 0) {
+        setEstimateValue(String(draft.estimatedMinutes / 60));
+        setEstimateUnit("hours");
+      } else {
+        setEstimateValue(String(draft.estimatedMinutes));
+        setEstimateUnit("minutes");
+      }
+    }
+    if (draft.checklistText.trim()) setNewChecklist(draft.checklistText);
+    setShowAiDraft(false);
+    setShowForm(true);
+  }
+
   const canAssignToOthers =
     me.role === "tl" ||
     me.role === "owner_manager" ||
@@ -601,6 +790,13 @@ export default function TaskBoard({
       setNewPriority("medium");
       setEstimateValue("");
       setEstimateUnit("hours");
+      setNewTitle("");
+      setNewDescription("");
+      setNewLabels("");
+      setNewChecklist("");
+      setNewRecurring("");
+      setNewDue("");
+      setTemplateId("");
       if (result.id) {
         setJustCreatedId(result.id);
         setTimeout(() => setJustCreatedId(null), 1800);
@@ -655,6 +851,19 @@ export default function TaskBoard({
                   <ListViewIcon className="h-3.5 w-3.5" />
                   <span>List</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("calendar")}
+                  aria-pressed={viewMode === "calendar"}
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-all cursor-pointer ${
+                    viewMode === "calendar"
+                      ? "bg-[var(--ta-dark-panel)] text-[var(--ta-mint-bright)] shadow-sm"
+                      : "text-[var(--ta-ink-muted)] hover:text-[var(--ta-ink)]"
+                  }`}
+                >
+                  <CalendarIcon className="h-3.5 w-3.5" />
+                  <span>Calendar</span>
+                </button>
               </div>
             )}
 
@@ -686,6 +895,24 @@ export default function TaskBoard({
               </button>
             )}
 
+            <button
+              type="button"
+              onClick={() => setShowAiDraft(true)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--ta-brand-border)] bg-[var(--ta-brand-wash)] px-3.5 text-xs font-semibold text-[var(--ta-brand)] transition-colors hover:bg-[var(--ta-surface-hover)] cursor-pointer"
+            >
+              <SparklesIcon className="h-3.5 w-3.5" />
+              <span>Describe with AI</span>
+            </button>
+            {tasks.length > 0 && (
+              <button
+                type="button"
+                onClick={exportFilteredCsv}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--ta-border)] bg-[var(--ta-surface)] px-3 text-xs font-medium text-[var(--ta-ink-secondary)] transition-colors hover:bg-[var(--ta-surface-subtle)] hover:text-[var(--ta-ink)] cursor-pointer"
+              >
+                <DownloadIcon className="h-3.5 w-3.5" />
+                <span>Export CSV</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -824,6 +1051,54 @@ export default function TaskBoard({
                 );
               })}
             </div>
+
+            {/* Saved filters */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {savedFilters.map((f) => (
+                <span key={f.id} className="inline-flex items-center gap-1 rounded-full bg-[var(--ta-surface-subtle)] py-1 pl-3 pr-1 text-xs font-medium text-[var(--ta-ink-secondary)]">
+                  <button type="button" onClick={() => applySavedFilter(f)} className="cursor-pointer hover:text-[var(--ta-ink)]">
+                    {f.name}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Delete saved filter ${f.name}`}
+                    onClick={async () => { await deleteSavedFilter(f.id); router.refresh(); }}
+                    className="rounded-full p-0.5 text-[var(--ta-ink-muted)] hover:bg-[var(--ta-surface)] cursor-pointer"
+                  >
+                    <CloseIcon className="h-3 w-3" />
+                  </button>
+                </span>
+              ))}
+              <button
+                type="button"
+                onClick={() => void saveCurrentFilter()}
+                className="rounded-full border border-dashed border-[var(--ta-border-strong)] px-3 py-1 text-xs font-medium text-[var(--ta-ink-muted)] transition-colors hover:text-[var(--ta-ink)] cursor-pointer"
+              >
+                Save current view
+              </button>
+            </div>
+
+            {/* Bulk actions (list view selection) */}
+            {selectedIds.size > 0 && (
+              <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--ta-brand-border)] bg-[var(--ta-brand-wash)] px-3.5 py-2.5">
+                <span className="text-xs font-semibold text-[var(--ta-brand)]">{selectedIds.size} selected</span>
+                <select value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value)} className="h-8 rounded-lg border border-[var(--ta-border)] bg-[var(--ta-surface)] px-2 text-xs" aria-label="Bulk status">
+                  <option value="">Status…</option>
+                  {STATUS_ORDER.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+                </select>
+                <select value={bulkPriority} onChange={(e) => setBulkPriority(e.target.value)} className="h-8 rounded-lg border border-[var(--ta-border)] bg-[var(--ta-surface)] px-2 text-xs" aria-label="Bulk priority">
+                  <option value="">Priority…</option>
+                  {PRIORITY_FORM_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+                <button type="button" disabled={bulkBusy || (!bulkStatus && !bulkPriority)} onClick={() => void applyBulk()} className="rounded-full bg-[var(--ta-brand)] px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer">
+                  {bulkBusy ? "Applying…" : "Apply to selected"}
+                </button>
+                <button type="button" onClick={() => setSelectedIds(new Set())} className="text-xs font-medium text-[var(--ta-brand)] cursor-pointer">
+                  Clear selection
+                </button>
+                {bulkMsg && <span className="w-full text-xs text-[var(--ta-ink-secondary)]" role="status">{bulkMsg}</span>}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -842,6 +1117,39 @@ export default function TaskBoard({
             )}
           </div>
 
+          <div className="flex flex-wrap items-center gap-2">
+            {templates.length > 0 && (
+              <div className="min-w-[200px] flex-1 sm:flex-none">
+                <label htmlFor="task-template" className="sr-only">Apply a template</label>
+                <select
+                  id="task-template"
+                  value={templateId}
+                  onChange={(e) => applyTemplateById(e.target.value)}
+                  className="ta-input h-9 w-full text-sm sm:w-56"
+                >
+                  <option value="">Apply a template…</option>
+                  {templates.map((t) => (
+                    <option key={t.id} value={t.id}>{t.name}{t.scope === "team" ? " (team)" : ""}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => void saveCurrentAsTemplate()}
+              className="rounded-full border border-[var(--ta-border)] bg-[var(--ta-surface)] px-3.5 py-2 text-xs font-medium text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-surface-subtle)] cursor-pointer"
+            >
+              Save form as template
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowAiDraft(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--ta-brand-border)] bg-[var(--ta-brand-wash)] px-3.5 py-2 text-xs font-semibold text-[var(--ta-brand)] cursor-pointer"
+            >
+              <SparklesIcon className="h-3.5 w-3.5" /> Draft with AI instead
+            </button>
+          </div>
+
           <div>
             <label
               htmlFor="new-task-title"
@@ -854,10 +1162,94 @@ export default function TaskBoard({
               name="title"
               required
               maxLength={200}
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
               placeholder="e.g. Fix broken internal links on blog"
               className="ta-input text-base sm:text-sm"
             />
           </div>
+
+          <div>
+            <label htmlFor="new-task-description" className="block text-xs font-medium text-[var(--ta-ink-secondary)] mb-1.5">
+              Description (optional)
+            </label>
+            <textarea
+              id="new-task-description"
+              name="description"
+              rows={3}
+              maxLength={2000}
+              value={newDescription}
+              onChange={(e) => setNewDescription(e.target.value)}
+              placeholder="Context, acceptance criteria, links…"
+              className="ta-input h-auto resize-y py-2.5 text-base sm:text-sm"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="new-task-labels" className="block text-xs font-medium text-[var(--ta-ink-secondary)] mb-1.5">
+                Labels (comma separated, max 5)
+              </label>
+              <input
+                id="new-task-labels"
+                name="labels"
+                value={newLabels}
+                onChange={(e) => setNewLabels(e.target.value)}
+                placeholder="seo, urgent-fix"
+                className="ta-input text-base sm:text-sm"
+              />
+            </div>
+            <div>
+              <label htmlFor="new-task-recurring" className="block text-xs font-medium text-[var(--ta-ink-secondary)] mb-1.5">
+                Repeat
+              </label>
+              <select
+                id="new-task-recurring"
+                name="recurring"
+                value={newRecurring}
+                onChange={(e) => setNewRecurring(e.target.value)}
+                className="ta-input text-base sm:text-sm"
+              >
+                <option value="">Does not repeat</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="new-task-checklist" className="block text-xs font-medium text-[var(--ta-ink-secondary)] mb-1.5">
+              Checklist (optional, one item per line)
+            </label>
+            <textarea
+              id="new-task-checklist"
+              name="checklist"
+              rows={3}
+              value={newChecklist}
+              onChange={(e) => setNewChecklist(e.target.value)}
+              placeholder={"Audit current state\nFix and verify"}
+              className="ta-input h-auto resize-y py-2.5 font-mono text-sm"
+            />
+          </div>
+
+          {tasks.length > 0 && (
+            <div>
+              <label htmlFor="new-task-dependencies" className="block text-xs font-medium text-[var(--ta-ink-secondary)] mb-1.5">
+                Depends on (hold Ctrl/Cmd to select multiple)
+              </label>
+              <select id="new-task-dependencies" name="dependencies" multiple size={4} className="ta-input h-auto py-2 text-sm">
+                {tasks
+                  .filter((t) => t.status !== "done")
+                  .slice(0, 30)
+                  .map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.title} — {t.assignee?.name || "Unassigned"}
+                    </option>
+                  ))}
+              </select>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div>
@@ -984,6 +1376,8 @@ export default function TaskBoard({
                 id="new-task-due"
                 type="datetime-local"
                 name="due_date"
+                value={newDue}
+                onChange={(e) => setNewDue(e.target.value)}
                 className="ta-input font-mono text-base sm:text-sm"
               />
             </div>
@@ -1041,6 +1435,15 @@ export default function TaskBoard({
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-[var(--ta-border)] bg-[var(--ta-surface)] text-left text-xs text-[var(--ta-ink-muted)]">
+                          <th className="px-4 py-4 font-medium">
+                            <input
+                              type="checkbox"
+                              aria-label="Select all filtered tasks"
+                              checked={filteredTasks.length > 0 && filteredTasks.every((t) => selectedIds.has(t.id))}
+                              onChange={(e) => setSelectedIds(e.target.checked ? new Set(filteredTasks.map((t) => t.id)) : new Set())}
+                              className="h-4 w-4 accent-[#1fa97a]"
+                            />
+                          </th>
                           <th className="px-6 py-4 font-medium">Task name</th>
                           <th className="px-6 py-4 font-medium">Assignee</th>
                           <th className="px-6 py-4 font-medium">Assigned by</th>
@@ -1063,9 +1466,25 @@ export default function TaskBoard({
                                 task.id === justCreatedId ? "row-arrive" : ""
                               }`}
                             >
+                              <td className="px-4 py-4 align-middle">
+                                <input
+                                  type="checkbox"
+                                  aria-label={`Select ${task.title} for bulk update`}
+                                  checked={selectedIds.has(task.id)}
+                                  onChange={(e) => toggleSelected(task.id, e.target.checked)}
+                                  className="h-4 w-4 accent-[#1fa97a]"
+                                />
+                              </td>
                               <td className="px-6 py-4 text-[var(--ta-ink)] font-medium break-words max-w-[21rem]">
                                 <div className="flex flex-wrap items-center gap-2">
                                   <span>{task.title}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => setDetailTaskId(task.id)}
+                                    className="rounded-full bg-[var(--ta-surface-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ta-brand)] hover:bg-[var(--ta-brand-wash)] cursor-pointer"
+                                  >
+                                    Details
+                                  </button>
                                   <TaskAgeBadge task={task} />
                                   {task.is_self_assigned && (
                                     <span className="inline-block rounded-full bg-[var(--ta-surface-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ta-ink-secondary)] whitespace-nowrap">
@@ -1160,6 +1579,13 @@ export default function TaskBoard({
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-[var(--ta-ink)] break-words">
+                              <input
+                                type="checkbox"
+                                aria-label={`Select ${task.title} for bulk update`}
+                                checked={selectedIds.has(task.id)}
+                                onChange={(e) => toggleSelected(task.id, e.target.checked)}
+                                className="h-4 w-4 shrink-0 accent-[#1fa97a]"
+                              />
                               <span>{task.title}</span>
                               <TaskAgeBadge task={task} />
                               {task.is_self_assigned && (
@@ -1223,6 +1649,14 @@ export default function TaskBoard({
                             onStartEdit={() => setEditingCompletionId(task.id)}
                             onCloseEdit={() => setEditingCompletionId(null)}
                           />
+
+                          <button
+                            type="button"
+                            onClick={() => setDetailTaskId(task.id)}
+                            className="w-full rounded-xl border border-[var(--ta-border)] bg-[var(--ta-surface)] py-2 text-xs font-semibold text-[var(--ta-brand)] transition-colors hover:bg-[var(--ta-brand-wash)] cursor-pointer"
+                          >
+                            Details, checklist & comments
+                          </button>
                         </li>
                       );
                     })}
@@ -1300,6 +1734,27 @@ export default function TaskBoard({
                             {task.title}
                           </p>
 
+                          {(task.labels.length > 0 || task.checklist.length > 0 || task.dependencies.length > 0) && (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {task.labels.map((l) => (
+                                <span key={l} className="rounded-full bg-[var(--ta-brand-wash)] px-2 py-0.5 text-[10px] font-medium text-[var(--ta-brand)]">{l}</span>
+                              ))}
+                              {task.checklist.length > 0 && (
+                                <span className="rounded-full bg-[var(--ta-surface-subtle)] px-2 py-0.5 text-[10px] font-medium tabular-nums text-[var(--ta-ink-secondary)]">
+                                  {task.checklist.filter((c) => c.done).length}/{task.checklist.length} checklist
+                                </span>
+                              )}
+                              {task.dependencies.length > 0 && (
+                                <span className="rounded-full bg-[var(--ta-warn-wash)] px-2 py-0.5 text-[10px] font-medium text-[var(--ta-warn)]">
+                                  Waiting on {task.dependencies.filter((d) => tasks.find((x) => x.id === d)?.status !== "done").length} task(s)
+                                </span>
+                              )}
+                              {task.recurring && (
+                                <span className="rounded-full bg-[var(--ta-surface-subtle)] px-2 py-0.5 text-[10px] font-medium capitalize text-[var(--ta-ink-secondary)]">Repeats {task.recurring}</span>
+                              )}
+                            </div>
+                          )}
+
                           <div className="flex items-center justify-between gap-2 text-xs text-[var(--ta-ink-secondary)] pt-2.5 border-t border-[var(--ta-border-subtle)]">
                             <div className="flex items-center gap-2 min-w-0">
                               {task.assignee && <Avatar name={task.assignee.name} src={task.assignee.avatar_url} size="xs" />}
@@ -1343,6 +1798,14 @@ export default function TaskBoard({
                             onStartEdit={() => setEditingCompletionId(task.id)}
                             onCloseEdit={() => setEditingCompletionId(null)}
                           />
+
+                          <button
+                            type="button"
+                            onClick={() => setDetailTaskId(task.id)}
+                            className="w-full rounded-xl border border-[var(--ta-border)] bg-[var(--ta-surface)] py-2 text-xs font-semibold text-[var(--ta-brand)] transition-colors hover:bg-[var(--ta-brand-wash)] cursor-pointer"
+                          >
+                            Details, checklist & comments
+                          </button>
                         </article>
                       );
                     })}
@@ -1351,6 +1814,74 @@ export default function TaskBoard({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Calendar View */}
+      {viewMode === "calendar" && filteredTasks.length > 0 && (
+        <div className="ta-card p-4 sm:p-5">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              aria-label="Previous month"
+              onClick={() => setCalendarCursor((c) => { const d = new Date(c.y, c.m - 1, 1); return { y: d.getFullYear(), m: d.getMonth() }; })}
+              className="rounded-full border border-[var(--ta-border)] px-3 py-1.5 text-xs font-semibold text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-surface-subtle)] cursor-pointer"
+            >
+              ← Prev
+            </button>
+            <h3 className="text-base font-semibold text-[var(--ta-ink)]">{calendarData.label}</h3>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => { const d = new Date(); setCalendarCursor({ y: d.getFullYear(), m: d.getMonth() }); }}
+                className="rounded-full border border-[var(--ta-border)] px-3 py-1.5 text-xs font-semibold text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-surface-subtle)] cursor-pointer"
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                aria-label="Next month"
+                onClick={() => setCalendarCursor((c) => { const d = new Date(c.y, c.m + 1, 1); return { y: d.getFullYear(), m: d.getMonth() }; })}
+                className="rounded-full border border-[var(--ta-border)] px-3 py-1.5 text-xs font-semibold text-[var(--ta-ink-secondary)] hover:bg-[var(--ta-surface-subtle)] cursor-pointer"
+              >
+                Next →
+              </button>
+            </div>
+          </div>
+          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-[var(--ta-ink-muted)]">
+            {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+              <div key={d} className="py-1">{d}</div>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-1">
+            {calendarData.cells.map((day, i) => {
+              if (day === null) return <div key={`empty-${i}`} className="min-h-[76px] rounded-xl bg-[var(--ta-surface-subtle)]/50 sm:min-h-[96px]" />;
+              const key = `${calendarCursor.y}-${String(calendarCursor.m + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+              const dayTasks = calendarData.byDay.get(key) ?? [];
+              const isToday = key === new Date().toISOString().slice(0, 10);
+              return (
+                <div key={key} className={`min-h-[76px] rounded-xl border p-1.5 sm:min-h-[96px] ${isToday ? "border-[var(--ta-brand-border)] bg-[var(--ta-brand-wash)]" : "border-[var(--ta-border-subtle)] bg-[var(--ta-surface)]"}`}>
+                  <span className={`text-xs font-semibold tabular-nums ${isToday ? "text-[var(--ta-brand)]" : "text-[var(--ta-ink-secondary)]"}`}>{day}</span>
+                  <div className="mt-1 space-y-1">
+                    {dayTasks.slice(0, 3).map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        title={`${t.title} — ${STATUS_LABEL[t.status]} · ${t.priority}`}
+                        onClick={() => setDetailTaskId(t.id)}
+                        className="flex w-full items-center gap-1 truncate rounded-md bg-[var(--ta-surface-subtle)] px-1.5 py-0.5 text-left text-[11px] font-medium text-[var(--ta-ink)] hover:bg-[var(--ta-brand-wash)] cursor-pointer"
+                      >
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: PRIORITY_DOT[t.priority] }} aria-hidden="true" />
+                        <span className="truncate">{t.title}</span>
+                      </button>
+                    ))}
+                    {dayTasks.length > 3 && <p className="px-1 text-[10px] text-[var(--ta-ink-muted)]">+{dayTasks.length - 3} more</p>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-[11px] text-[var(--ta-ink-muted)]">Tasks are placed by their due date (IST). Tap a task to open its details.</p>
         </div>
       )}
 
@@ -1387,6 +1918,23 @@ export default function TaskBoard({
             Clear all filters
           </button>
         </div>
+      )}
+      {detailTask && (
+        <TaskDetailModal
+          task={detailTask}
+          allTasks={tasks}
+          meName={me.name}
+          locked={getLockState(detailTask, me).locked}
+          onClose={() => setDetailTaskId(null)}
+        />
+      )}
+      {showAiDraft && (
+        <AiTaskDraftModal
+          assignable={(canAssignToOthers ? teammates.filter((t) => me.role !== "worker" || t.role === "worker") : teammates.filter((t) => t.id === me.id)).length ? (canAssignToOthers ? teammates.filter((t) => me.role !== "worker" || t.role === "worker") : teammates.filter((t) => t.id === me.id)) : [me]}
+          meId={me.id}
+          onClose={() => setShowAiDraft(false)}
+          onApply={applyAiDraft}
+        />
       )}
       <ExportReportModal
         open={showExportModal}

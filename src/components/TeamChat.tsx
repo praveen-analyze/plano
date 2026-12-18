@@ -22,6 +22,7 @@ import {
   EditIcon,
   MoreVerticalIcon,
   PlusIcon,
+  SearchIcon,
   SendIcon,
   TrashIcon,
   UsersNavIcon,
@@ -407,6 +408,7 @@ export default function TeamChat({
   const [mobileShowChat, setMobileShowChat] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [messagesError, setMessagesError] = useState("");
+  const [messageSearch, setMessageSearch] = useState("");
   const [text, setText] = useState("");
   const [sendError, setSendError] = useState("");
   const [isSending, startSendTransition] = useTransition();
@@ -605,6 +607,15 @@ export default function TeamChat({
     (selectedConversation.created_by === me.id || me.role === "owner_manager");
   const canDeleteGroup = canManageMembers;
 
+  const searchQuery = messageSearch.trim().toLowerCase();
+  const visibleMessages = searchQuery
+    ? messages.filter(
+        (m) =>
+          m.text.toLowerCase().includes(searchQuery) ||
+          (nameById.get(m.sender_id)?.name ?? "").toLowerCase().includes(searchQuery)
+      )
+    : messages;
+
   return (
     <div className="chat-workspace ta-card overflow-hidden grid grid-cols-1 lg:grid-cols-[280px_1fr] h-[min(70dvh,560px)] sm:h-[min(75dvh,640px)] lg:h-[min(78dvh,720px)] min-h-[420px]">
       {/* Conversation list */}
@@ -717,6 +728,22 @@ export default function TeamChat({
                   : dmPartnerName(selectedConversation)
                 : "Conversation"}
           </h3>
+          <div className="relative ml-2 w-[118px] shrink-0 sm:w-auto sm:min-w-0 sm:flex-1 sm:max-w-[190px]">
+            <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ta-ink-muted)]" />
+            <input
+              type="search"
+              value={messageSearch}
+              onChange={(e) => setMessageSearch(e.target.value)}
+              placeholder="Search messages…"
+              aria-label="Search messages in this conversation"
+              className="h-8 w-full rounded-full border border-[var(--ta-border)] bg-[var(--ta-surface)] pl-8 pr-2.5 text-xs outline-none focus:border-[var(--ta-brand)]"
+            />
+          </div>
+          {searchQuery && (
+            <span className="shrink-0 text-[11px] tabular-nums text-[var(--ta-ink-muted)]" role="status">
+              {visibleMessages.length} match{visibleMessages.length === 1 ? "" : "es"}
+            </span>
+          )}
           {selectedConversation?.kind === "group" && (
             <GroupOverflowMenu
               canManageMembers={canManageMembers}
@@ -743,7 +770,15 @@ export default function TeamChat({
           {!messagesError && messages.length === 0 && (
             <p className="text-center text-xs text-[var(--ta-ink-muted)] py-6">No messages yet.</p>
           )}
-          {messages.map((m) => {
+          {searchQuery && visibleMessages.length === 0 && messages.length > 0 && (
+            <p className="text-center text-xs text-[var(--ta-ink-muted)] py-6">
+              No messages match “{messageSearch.trim()}”.{" "}
+              <button type="button" onClick={() => setMessageSearch("")} className="font-semibold text-[var(--ta-brand)] underline underline-offset-2 cursor-pointer">
+                Clear search
+              </button>
+            </p>
+          )}
+          {visibleMessages.map((m) => {
             const sender = nameById.get(m.sender_id);
             const isMine = m.sender_id === me.id;
             const isEditing = editingMessageId === m.id;

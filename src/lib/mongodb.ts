@@ -48,6 +48,13 @@ function ensureIndexes(db: Db): Promise<void> {
             .createIndex({ team: 1, member_ids: 1 }),
           db.collection("attendance").createIndex({ team: 1, date: 1 }),
           db.collection("attendance").createIndex({ user_id: 1, date: 1 }),
+          db.collection("tasks").createIndex({ team: 1, assigned_to: 1, deleted_at: 1, created_at: -1 }),
+          db.collection("tasks").createIndex({ team: 1, due_date: 1 }),
+          db.collection("task_comments").createIndex({ task_id: 1, created_at: 1 }),
+          db.collection("task_activities").createIndex({ task_id: 1, created_at: -1 }),
+          db.collection("task_templates").createIndex({ team: 1, created_by: 1 }),
+          db.collection("saved_filters").createIndex({ user_id: 1, created_at: -1 }),
+          db.collection("ai_usage_logs").createIndex({ user_id: 1, created_at: -1 }),
         ]);
       } catch {
         // Index creation is best-effort; queries stay correct without them.

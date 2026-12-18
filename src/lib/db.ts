@@ -55,6 +55,71 @@ export interface TaskDoc {
   completed_at: Date | null;
   deleted_at?: Date | null;
   deletion?: { actor_id: ObjectId; actor_name: string; actor_role: Role; assignee_name: string };
+  // Upgrade fields — optional for backward compatibility with older documents.
+  description?: string | null;
+  labels?: string[];
+  checklist?: { id: string; title: string; done: boolean }[];
+  dependencies?: ObjectId[];
+  recurring?: "daily" | "weekly" | "monthly" | null;
+  updated_at?: Date | null;
+}
+
+export interface TaskCommentDoc {
+  _id?: ObjectId;
+  task_id: ObjectId;
+  team: Team;
+  author_id: ObjectId;
+  author_name: string;
+  body: string;
+  created_at: Date;
+}
+
+export interface TaskActivityDoc {
+  _id?: ObjectId;
+  task_id: ObjectId;
+  team: Team;
+  actor_id: ObjectId;
+  actor_name: string;
+  action: string;
+  details?: string | null;
+  created_at: Date;
+}
+
+export interface TaskTemplateDoc {
+  _id?: ObjectId;
+  team: Team;
+  name: string;
+  scope: "personal" | "team";
+  created_by: ObjectId;
+  payload: {
+    title: string;
+    description: string;
+    labels: string[];
+    checklist: string[];
+    priority: Priority;
+    estimated_minutes: number | null;
+    recurring: "daily" | "weekly" | "monthly" | null;
+  };
+  created_at: Date;
+}
+
+export interface SavedFilterDoc {
+  _id?: ObjectId;
+  user_id: ObjectId;
+  name: string;
+  filters: { q: string; assignment: string; assignee: string; status: string; priority: string; view: string };
+  created_at: Date;
+}
+
+export interface AiUsageLogDoc {
+  _id?: ObjectId;
+  user_id: ObjectId;
+  team: Team;
+  kind: string;
+  provider: string;
+  success: boolean;
+  latency_ms?: number | null;
+  created_at: Date;
 }
 
 export interface TeamSettingsDoc {
@@ -148,6 +213,31 @@ export async function attendanceCollection(): Promise<Collection<AttendanceDoc>>
   return db.collection<AttendanceDoc>("attendance");
 }
 
+export async function taskCommentsCollection(): Promise<Collection<TaskCommentDoc>> {
+  const db = await getDb();
+  return db.collection<TaskCommentDoc>("task_comments");
+}
+
+export async function taskActivitiesCollection(): Promise<Collection<TaskActivityDoc>> {
+  const db = await getDb();
+  return db.collection<TaskActivityDoc>("task_activities");
+}
+
+export async function taskTemplatesCollection(): Promise<Collection<TaskTemplateDoc>> {
+  const db = await getDb();
+  return db.collection<TaskTemplateDoc>("task_templates");
+}
+
+export async function savedFiltersCollection(): Promise<Collection<SavedFilterDoc>> {
+  const db = await getDb();
+  return db.collection<SavedFilterDoc>("saved_filters");
+}
+
+export async function aiUsageLogsCollection(): Promise<Collection<AiUsageLogDoc>> {
+  const db = await getDb();
+  return db.collection<AiUsageLogDoc>("ai_usage_logs");
+}
+
 export async function getTeamSettings(team: Team): Promise<TeamSettings> {
   const collection = await teamSettingsCollection();
   const doc = await collection.findOne({ _id: team });
@@ -200,6 +290,78 @@ export function taskToJSON(doc: WithId<TaskDoc>): Task {
     completion_note: typeof doc.completion_note === "string" ? doc.completion_note : null,
     created_at: doc.created_at.toISOString(),
     completed_at: doc.completed_at ? doc.completed_at.toISOString() : null,
+    description: typeof doc.description === "string" && doc.description.trim() ? doc.description : null,
+    labels: Array.isArray(doc.labels)
+      ? doc.labels.filter((l): l is string => typeof l === "string" && l.trim().length > 0).slice(0, 10)
+      : [],
+    checklist: Array.isArray(doc.checklist)
+      ? doc.checklist
+          .filter((c) => c && typeof c.title === "string" && c.title.trim().length > 0)
+          .slice(0, 30)
+          .map((c) => ({ id: String(c.id || c.title), title: c.title, done: c.done === true }))
+      : [],
+    dependencies: Array.isArray(doc.dependencies)
+      ? doc.dependencies.filter((d) => d instanceof ObjectId).map((d) => d.toString())
+      : [],
+    recurring: doc.recurring === "daily" || doc.recurring === "weekly" || doc.recurring === "monthly" ? doc.recurring : null,
+    updated_at: doc.updated_at ? doc.updated_at.toISOString() : doc.created_at.toISOString(),
+  };
+}
+
+export function taskCommentToJSON(doc: WithId<TaskCommentDoc>): import("@/lib/types").TaskComment {
+  return {
+    id: doc._id.toString(),
+    task_id: doc.task_id.toString(),
+    author_id: doc.author_id.toString(),
+    author_name: doc.author_name,
+    body: doc.body,
+    created_at: doc.created_at.toISOString(),
+  };
+}
+
+export function taskActivityToJSON(doc: WithId<TaskActivityDoc>): import("@/lib/types").TaskActivity {
+  return {
+    id: doc._id.toString(),
+    task_id: doc.task_id.toString(),
+    team: doc.team,
+    actor_id: doc.actor_id.toString(),
+    actor_name: doc.actor_name,
+    action: doc.action,
+    details: typeof doc.details === "string" ? doc.details : null,
+    created_at: doc.created_at.toISOString(),
+  };
+}
+
+export function taskTemplateToJSON(doc: WithId<TaskTemplateDoc>): import("@/lib/types").TaskTemplate {
+  return {
+    id: doc._id.toString(),
+    name: doc.name,
+    scope: doc.scope,
+    created_by: doc.created_by.toString(),
+    payload: {
+      title: doc.payload?.title ?? "",
+      description: doc.payload?.description ?? "",
+      labels: Array.isArray(doc.payload?.labels) ? doc.payload.labels : [],
+      checklist: Array.isArray(doc.payload?.checklist) ? doc.payload.checklist : [],
+      priority: doc.payload?.priority ?? "medium",
+      estimated_minutes: doc.payload?.estimated_minutes ?? null,
+      recurring: doc.payload?.recurring ?? null,
+    },
+  };
+}
+
+export function savedFilterToJSON(doc: WithId<SavedFilterDoc>): import("@/lib/types").SavedFilter {
+  return {
+    id: doc._id.toString(),
+    name: doc.name,
+    filters: {
+      q: doc.filters?.q ?? "",
+      assignment: doc.filters?.assignment ?? "all",
+      assignee: doc.filters?.assignee ?? "all",
+      status: doc.filters?.status ?? "all",
+      priority: doc.filters?.priority ?? "all",
+      view: doc.filters?.view ?? "board",
+    },
   };
 }
 
